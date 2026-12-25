@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""Import a pinned, verified XEGE core ZIP and validate/stage SDK candidates."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import re
+import shutil
+import stat
+import struct
+import subprocess
+import tempfile
+import zipfile
+
+ROOT = Path(__file__).resolve().parent.parent
+VERSION = "26.12.0"
+MANIFEST = "artifact-provenance.json"
+PAYLOAD = ("include", "lib", "demo", "version.txt", "source-commit.txt", "source-submodules.txt")
+WINDOWS = ("msvc", "mingw64", "codeblocks", "redpanda", "mingw-w64-debian")
+REQUIRED = {
+    "lib/msvc/x64/graphics.lib": "coff64", "lib/msvc/x64/graphicsd.lib": "coff64",
+    "lib/msvc/x86/graphics.lib": "coff32", "lib/msvc/x86/graphicsd.lib": "coff32",
+    "lib/mingw64/libgraphics.a": "coff64", "lib/codeblocks/libgraphics.a": "coff64",
+    "lib/redpanda/libgraphics.a": "coff64", "lib/mingw-w64-debian/libgraphics.a": "coff64",
+    "lib/macOS/libgraphics.a": "universal", "lib/linux/x86_64/libgraphics.a": "elf64",
+}
+HEX40 = re.compile(r"[0-9a-f]{40}\Z")
+HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def digest(path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def archive_objects(data):
+    require(data.startswith(b"!<arch>\n"), "not a static ar archive")
+    pos = 8
+    while pos < len(data):
+        header = data[pos:pos + 60]
+        require(len(header) == 60 and header[58:60] == b"`\n", "invalid archive member")
+        name = header[:16].rstrip(b" ")
+        size = int(header[48:58].strip())
+        require(size >= 0 and pos + 60 + size <= len(data), "truncated archive member")
+        body = data[pos + 60:pos + 60 + size]
+        pos += 60 + size + size % 2
+        if name.startswith(b"#1/"):
+            n = int(name[3:])
+            require(n <= len(body), "invalid BSD archive name")
+            name, body = body[:n].rstrip(b"\x00"), body[n:]
+        if name in (b"/", b"//", b"/SYM64/") or name.startswith(b"__.SYMDEF"):
+            continue
+        yield body
+
+
+def verify_archive(data, kind):
+    if kind == "universal":
+        require(data[:4] in (b"\xca\xfe\xba\xbe", b"\xca\xfe\xba\xbf"), "macOS library not universal Mach-O")
+        wide = data[3] == 0xBF
+        count = struct.unpack_from(">I", data, 4)[0]
+        entry = struct.Struct(">IIQQII" if wide else ">IIIII")
+        require(0 < count <= 16 and 8+count*entry.size <= len(data), "invalid fat archive table")
+        slices = set()
+        intervals = []
+        for i in range(count):
+            cpu, _, offset, size, *_ = entry.unpack_from(data, 8+i*entry.size)
+            require(size > 0 and offset >= 8+count*entry.size and offset+size <= len(data), "invalid fat slice")
+            require(all(offset >= e or offset+size <= s for s,e in intervals), "overlapping fat slices")
+            intervals.append((offset,offset+size))
+            require(cpu in (0x01000007, 0x0100000C) and cpu not in slices, "unexpected or duplicate macOS architecture")
+            verify_archive(data[offset:offset+size], "macho-x64" if cpu == 0x01000007 else "macho-arm64")
+            slices.add(cpu)
+        require(slices == {0x01000007, 0x0100000C}, "both arm64 and x86_64 macOS slices required")
+        return
+    count = 0
+    for obj in archive_objects(data):
+        count += 1
+        if kind == "elf64":
+            good = len(obj)>=20 and obj[:6] == b"\x7fELF\x02\x01" and obj[16:20] == b"\x01\x00\x3e\x00"
+        elif kind.startswith("macho-"):
+            cpu = 0x01000007 if kind == "macho-x64" else 0x0100000C
+            good = len(obj)>=16 and obj[:4]==b"\xcf\xfa\xed\xfe" and struct.unpack_from("<I",obj,4)[0]==cpu and struct.unpack_from("<I",obj,12)[0]==1
+        else:
+            machine = b"\x64\x86" if kind == "coff64" else b"\x4c\x01"
+            # Ordinary COFF object or bigobj anonymous-object header.
+            good = (len(obj)>=20 and obj[:2]==machine) or (len(obj)>=56 and obj[:4]==b"\x00\x00\xff\xff" and obj[6:8]==machine)
+        require(good, f"archive contains a non-{kind} object")
+    require(count > 0, "archive has no object members")
+
+
+def safe_zip_extract(source, dest):
+    with zipfile.ZipFile(source) as z:
+        seen = set()
+        for m in z.infolist():
+            p = PurePosixPath(m.filename)
+            require(not p.is_absolute() and ".." not in p.parts and bool(p.parts) and not any(":" in x or "\\" in x for x in p.parts), f"unsafe archive path: {m.filename}")
+            key = str(p).casefold()
+            require(key not in seen, f"duplicate archive path: {m.filename}")
+            seen.add(key)
+            mode = m.external_attr >> 16
+            require(stat.S_IFMT(mode) in (0, stat.S_IFREG, stat.S_IFDIR), f"unsupported archive entry: {m.filename}")
+            target = dest.joinpath(*p.parts)
+            if m.is_dir():
+                target.mkdir(parents=True, exist_ok=True)
+            else:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with z.open(m) as f, target.open("xb") as out:
+                    shutil.copyfileobj(f, out)
+    if (dest/"include").is_dir():
+        return dest
+    children = list(dest.iterdir())
+    require(len(children)==1 and children[0].is_dir(), "expected one enclosing SDK directory or a flat SDK ZIP")
+    return children[0]
+
+
+def check_payload(root, commit):
+    require(HEX40.fullmatch(commit), "source commit must be a full lowercase Git SHA")
+    for item in PAYLOAD:
+        require((root/item).exists(), f"missing package path: {item}")
+    require((root/"source-commit.txt").read_text().strip()==commit, "archive source commit does not match requested commit")
+    require((root/"source-submodules.txt").read_text().strip(), "empty source-submodules provenance")
+    require((root/"version.txt").read_text().strip()==VERSION, "archive version mismatch")
+    for file in ("ege.h", "ege.zh_CN.h"):
+        header=(root/"include"/file).read_text(encoding="utf-8-sig")
+        values=[]
+        for field in ("MAJOR","MINOR","PATCH"):
+            m=re.search(r"^\s*#define\s+EGE_VERSION_"+field+r"\s+(\d+)\b",header,re.M)
+            require(m, f"missing version macro in {file}")
+            values.append(m.group(1))
+        require(".".join(values)==VERSION, f"header version mismatch: {file}")
+    for path,kind in REQUIRED.items():
+        target=root/path
+        require(target.is_file(), f"missing required artifact {path}")
+        try:
+            verify_archive(target.read_bytes(), kind)
+        except (ValueError,struct.error) as exc:
+            raise ValueError(f"{path}: {exc}") from exc
+
+
+def file_hashes(root):
+    files={}
+    for name in PAYLOAD:
+        p=root/name
+        for f in ([p] if p.is_file() else sorted(p.rglob("*"))):
+            require(not f.is_symlink(),f"symlink in SDK: {f}")
+            if f.is_file():
+                files[f.relative_to(root).as_posix()]=digest(f)
+    return files
+
+
+def verify_tree(root):
+    m=json.loads((root/MANIFEST).read_text())
+    require(m.get("version")==VERSION and HEX64.fullmatch(m.get("archive_sha256", "")), "invalid provenance manifest")
+    check_payload(root,m.get("source_commit", ""))
+    # Prevent stale binaries, even if a user copied over a previously checked SDK.
+    allowed=set(WINDOWS)|{"macOS","linux"}
+    require(set(p.name for p in (root/"lib").iterdir()) <= allowed,"unexpected legacy library directory")
+    require(file_hashes(root)==m.get("files"), "SDK files differ from verified artifact manifest")
+    return m
+
+
+def import_zip(archive, sha, commit, root):
+    require(HEX64.fullmatch(sha),"archive SHA-256 must be a full lowercase hex digest")
+    require(digest(archive)==sha,"archive SHA-256 mismatch")
+    # Make no SDK modifications until all validation is complete.
+    status=subprocess.run(["git","-C",str(root),"status","--porcelain","--",*PAYLOAD,MANIFEST],check=True,text=True,stdout=subprocess.PIPE)
+    require(not status.stdout.strip(),"SDK payload has local edits; preserve or commit them before import")
+    with tempfile.TemporaryDirectory(prefix=".sdk-import-",dir=root.parent) as tmp:
+        tmp=Path(tmp)
+        extracted=tmp/"extracted"; extracted.mkdir()
+        src=safe_zip_extract(archive,extracted)
+        # Current core optionally emits VS2019/VS2022 raw toolchain directories.
+        # Canonical SDK only carries supported artifacts, with no old-version fallback.
+        check_payload(src,commit)
+        staged=tmp/"staged"; staged.mkdir()
+        for item in PAYLOAD:
+            if item=="lib":
+                (staged/item).mkdir()
+                for d in (*WINDOWS,"macOS","linux"):
+                    shutil.copytree(src/item/d, staged/item/d)
+            elif (src/item).is_dir(): shutil.copytree(src/item,staged/item)
+            else: shutil.copy2(src/item,staged/item)
+        manifest={"version":VERSION,"source_commit":commit,"archive_sha256":sha,"files":file_hashes(staged)}
+        (staged/MANIFEST).write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
+        verify_tree(staged)
+        backup=tmp/"backup"; backup.mkdir()
+        replaced=[]; saved=[]
+        try:
+            for name in (*PAYLOAD,MANIFEST):
+                dst=root/name
+                if dst.exists():
+                    dst.rename(backup/name); saved.append(name)
+                (staged/name).rename(dst); replaced.append(name)
+        except Exception:
+            for name in replaced:
+                (root/name).rename(staged/name)
+            for name in saved:
+                (backup/name).rename(root/name)
+            raise
+    print(f"Imported SDK {VERSION} from core {commit}; inspect git diff and commit only after validation.")
+
+
+def stage_windows(root,dest):
+    verify_tree(root)
+    require(not dest.exists(),"Windows staging directory exists; use a fresh path")
+    dest.mkdir(parents=True)
+    shutil.copytree(root/"include",dest/"include")
+    (dest/"lib").mkdir()
+    for d in WINDOWS:
+        if d!="mingw-w64-debian": shutil.copytree(root/"lib"/d,dest/"lib"/d)
+    for f in ("version.txt","source-commit.txt","source-submodules.txt",MANIFEST):
+        shutil.copy2(root/f,dest/f)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sdk-root",type=Path,default=ROOT)
+    sub=parser.add_subparsers(dest="command",required=True)
+    imp=sub.add_parser("import")
+    imp.add_argument("--archive",type=Path,required=True,help="local verified merged ZIP from the pinned core commit")
+    imp.add_argument("--sha256",required=True)
+    imp.add_argument("--source-commit",required=True)
+    sub.add_parser("verify")
+    stage=sub.add_parser("stage-windows"); stage.add_argument("--output",type=Path,required=True)
+    args=parser.parse_args()
+    try:
+        if args.command=="import": import_zip(args.archive,args.sha256,args.source_commit,args.sdk_root)
+        elif args.command=="verify":
+            m=verify_tree(args.sdk_root); print(f"Verified SDK {VERSION} from core {m['source_commit']}")
+        else: stage_windows(args.sdk_root,args.output)
+    except (ValueError,OSError,KeyError,struct.error,zipfile.BadZipFile,subprocess.CalledProcessError) as exc:
+        parser.exit(1,f"SDK validation failed: {exc}\n")
+
+
+if __name__=="__main__": main()

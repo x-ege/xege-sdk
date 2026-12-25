@@ -1,105 +1,13 @@
 cmake_minimum_required(VERSION 3.13)
 
-if(CMAKE_HOST_UNIX)
-    set(CMAKE_SYSTEM_NAME Windows)
-    set(TOOLCHAIN_PREFIX x86_64-w64-mingw32)
-
-    # cross compilers to use for C, C++ and RC
-    set(CMAKE_C_COMPILER ${TOOLCHAIN_PREFIX}-gcc)
-    set(CMAKE_CXX_COMPILER ${TOOLCHAIN_PREFIX}-g++)
-    set(CMAKE_RC_COMPILER ${TOOLCHAIN_PREFIX}-windres)
-
-    # modify default behavior of FIND_XXX() commands
-    set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
-    set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
-    set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
-    set(PKG_CONFIG_EXECUTABLE ${TOOLCHAIN_PREFIX}-pkg-config)
+# Platform selection follows the CMake target. Never silently force a Windows
+# cross compiler on macOS or Linux. An explicit Windows toolchain may still
+# select a Windows MinGW archive.
+if(CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS deployment target")
 endif()
-
 project(ege-demos LANGUAGES CXX)
-
-add_library(ege-common INTERFACE)
-target_include_directories(ege-common INTERFACE
-    ${CMAKE_CURRENT_SOURCE_DIR}/include)
-
-message(STATUS "ege include dir: ${CMAKE_CURRENT_SOURCE_DIR}/include")
-
-# 设置静态库搜索路径
-if(MSVC)
-    # 设置 MSVC 编译选项, 默认使用 c++17 标准.
-    # /std:c++17 需要 VS2017 15.3 (MSVC_VERSION 1911) 及以上
-    if(MSVC_VERSION GREATER_EQUAL 1911)
-        set(CPP_COMPILE_OPTIONS "/std:c++17")
-    else()
-        set(CPP_COMPILE_OPTIONS "/std:c++14")
-    endif()
-
-    if(MSVC_VERSION GREATER_EQUAL 1910)
-        # vs2017 及以上版本统一使用 msvc 静态库
-        # msvc 静态库与 vs2017, vs2019, vs2022, vs2026 兼容
-        if(CMAKE_CL_64)
-            set(osLibDir "msvc/x64")
-        else()
-            set(osLibDir "msvc/x86")
-        endif()
-    elseif(MSVC_VERSION GREATER_EQUAL 1900)
-        # vs2015
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2015/amd64")
-        else()
-            set(osLibDir "vs2015")
-        endif()
-    elseif(MSVC_VERSION GREATER_EQUAL 1600)
-        if(MSVC_VERSION GREATER_EQUAL 1700)
-            message(WARNING "You are using vs2012/vs2013, which is not tested, please use vs2010, vs2015 or later version of MSVC compiler.")
-        endif()
-
-        # vs2010
-        if(CMAKE_CL_64)
-            set(osLibDir "vs2010/amd64")
-        else()
-            set(osLibDir "vs2010")
-        endif()
-
-    else()
-        message(FATAL_ERROR "你的 MSVC 版本太老了, 请使用 vs2015 或更新版本的 MSVC 编译器. 与时俱进吧, 不要一直使用十年前的编译器.")
-    endif()
-
-    # /Zc:__cplusplus 选项仅在 VS2017 15.7 (MSVC_VERSION >= 1914) 及以上版本支持
-    if(MSVC_VERSION GREATER_EQUAL 1914)
-        set(MSVC_CXXPLUSPLUS_FLAG "/Zc:__cplusplus")
-    endif()
-
-    target_compile_options(ege-common INTERFACE
-        /source-charset:utf-8
-        /MP
-        /D__STDC_LIMIT_MACROS
-        /D_USE_MATH_DEFINES
-        ${MSVC_CXXPLUSPLUS_FLAG}
-        ${CPP_COMPILE_OPTIONS}
-        "$<$<CONFIG:DEBUG>:/DDEBUG>"
-        "$<$<CONFIG:RELEASE>:/DNDEBUG>"
-        "$<$<CONFIG:RELWITHDEBINFO>:/DNDEBUG>"
-        "$<$<CONFIG:MINSIZEREL>:/DNDEBUG>"
-        "$<IF:$<CONFIG:Debug>,/MDd,/MD>")
-endif()
-
-if(CMAKE_CXX_COMPILER_ID MATCHES "GNU")
-    if(CMAKE_HOST_APPLE)
-        set(osLibDir "macOS")
-    else()
-        set(osLibDir "mingw-w64-debian")
-    endif()
-
-    target_compile_options(ege-common INTERFACE -D_FORTIFY_SOURCE=0)
-    target_link_options(ege-common INTERFACE -mwindows -static -static-libgcc -static-libstdc++)
-    target_link_libraries(ege-common INTERFACE graphics gdiplus gdi32 imm32 msimg32 ole32 oleaut32 winmm uuid)
-endif()
-
-if(DEFINED osLibDir)
-    message(STATUS "ege library dir: ${CMAKE_CURRENT_SOURCE_DIR}/lib/${osLibDir}")
-    target_link_directories(ege-common INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/lib/${osLibDir})
-endif()
+include(cmake/EgeSDK.cmake)
 
 file(GLOB DEMO_SRCS
     LIST_DIRECTORIES false
@@ -113,14 +21,27 @@ add_custom_target(demos)
 foreach(DEMO_SRC ${DEMO_SRCS})
     message(STATUS "DEMO_SRC: ${DEMO_SRC}")
     get_filename_component(DEMO_NAME ${DEMO_SRC} NAME_WE)
+    if(DEMO_NAME STREQUAL "graph_star" AND NOT WIN32)
+        continue()
+    endif()
     add_executable(${DEMO_NAME} ${DEMO_SRC})
-    target_link_libraries(${DEMO_NAME} ege-common)
+    target_link_libraries(${DEMO_NAME} PRIVATE EGE::EGE)
+    if(DEMO_NAME MATCHES "^camera_")
+        target_compile_definitions(${DEMO_NAME} PRIVATE EGE_ENABLE_CAMERA_CAPTURE=1)
+        if(APPLE)
+            target_link_options(${DEMO_NAME} PRIVATE
+                "-sectcreate" "__TEXT" "__info_plist"
+                "${CMAKE_CURRENT_SOURCE_DIR}/demo/macos-camera-info.plist")
+        endif()
+    endif()
     add_dependencies(demos ${DEMO_NAME})
 endforeach()
 
-target_sources(graph_rotateimage PRIVATE demo/egelogo.rc)
+if(WIN32 AND TARGET graph_rotateimage)
+    target_sources(graph_rotateimage PRIVATE demo/egelogo.rc)
+endif()
 
-message(CHECK_START "Finding GMP Library")
+message(STATUS "Finding GMP Library")
 include(CheckCXXSourceCompiles)
 set(CMAKE_REQUIRED_LIBRARIES gmpxx gmp)
 check_cxx_source_compiles("
@@ -133,7 +54,7 @@ int main() {
 unset(CMAKE_REQUIRED_LIBRARIES)
 
 if(GMP_AVAILABLE)
-    message(CHECK_PASS "found")
+    message(STATUS "GMP found")
     file(
         GLOB GMP_DEMO_SRCS
         LIST_DIRECTORIES false
@@ -145,9 +66,9 @@ if(GMP_AVAILABLE)
         message(STATUS "GMP_DEMO_SRC: ${GMP_DEMO_SRC}")
         get_filename_component(DEMO_NAME ${GMP_DEMO_SRC} NAME_WE)
         add_executable(${DEMO_NAME} ${GMP_DEMO_SRC})
-        target_link_libraries(${DEMO_NAME} gmpxx gmp ege-common)
+        target_link_libraries(${DEMO_NAME} PRIVATE gmpxx gmp EGE::EGE)
         add_dependencies(demos ${DEMO_NAME})
     endforeach()
 else()
-    message(CHECK_PASS "not found")
+    message(STATUS "GMP not found")
 endif()

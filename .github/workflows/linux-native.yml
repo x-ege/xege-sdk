@@ -1,0 +1,21 @@
+name: Linux Native SDK
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/sdk_artifacts.py verify
+      - run: sudo apt-get update && sudo apt-get install -y libcairo2-dev libx11-dev pkg-config
+      - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --target demos --parallel
+      - run: file build/graph_5star && readelf -h build/graph_5star | grep 'Advanced Micro Devices X86-64'
+      - run: cmake -S tests/consumer -B build/consumer -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build/consumer && ctest --test-dir build/consumer --output-on-failure

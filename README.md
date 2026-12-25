@@ -3,7 +3,7 @@
 [![GitHub Release](https://img.shields.io/github/v/release/x-ege/xege-sdk)](https://github.com/x-ege/xege-sdk/releases)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](https://github.com/x-ege/xege/blob/master/LICENSE)
 
-EGE (Easy Graphics Engine) 是 Windows 下的简易绘图库，面向 C/C++ 初学者，接口简单易用，无需了解 Windows 编程即可快速上手图形编程。
+EGE (Easy Graphics Engine) 是面向 C/C++ 初学者的简易绘图库。26.12 SDK 候选目标为 Windows GDI/GDI+、macOS CoreGraphics/AppKit 与 Linux Cairo/Xlib 原生后端。
 
 **本仓库为 EGE 预编译 SDK 发布仓库**，包含头文件、预编译静态库和示例程序。源代码仓库请访问 [x-ege/xege](https://github.com/x-ege/xege)。
 
@@ -31,13 +31,13 @@ int main()
 
 ## 下载安装
 
-### 方式一：使用安装器（推荐）
+### 方式一：Windows 使用安装器（推荐）
 
 从 [GitHub Releases](https://github.com/x-ege/xege-sdk/releases) 下载 `ege-installer-x.x.x.exe`，运行后自动检测已安装的 IDE，一键完成配置。
 
 详细安装教程请参考 [EGE 安装使用教程](https://github.com/x-ege/ege-installer/blob/master/INSTALLATION.md)。
 
-### 方式二：使用 IDE 插件
+### 方式二：使用 IDE 插件（检查插件版本的原生支持）
 
 | IDE | 插件 | 安装方式 |
 |-----|------|---------|
@@ -46,9 +46,21 @@ int main()
 
 ### 方式三：手动安装
 
-1. 下载 [最新 SDK 压缩包](https://github.com/x-ege/xege-sdk/releases)
-2. 将 `include/` 下的头文件复制到编译器的 include 目录
-3. 将 `lib/` 下对应平台的库文件复制到编译器的 lib 目录
+1. 下载与目标版本一致的 [SDK 压缩包](https://github.com/x-ege/xege-sdk/releases)；解压后核对 SHA-256。
+2. macOS 11+ 使用 AppleClang；Linux x86_64 使用 GCC/Clang（Ubuntu 安装 `build-essential cmake pkg-config libcairo2-dev libx11-dev`）。Linux 使用 X11 或 XWayland 的窗口环境。
+3. 解压 SDK 后，执行 `cmake -S . -B build -DCMAKE_BUILD_TYPE=Release` 和 `cmake --build build --target graph_5star`。运行生成的本机程序（Windows 默认多配置目录为 `build/Release/graph_5star.exe`，需 `--config Release`）。
+
+已有自己的 CMake 项目可直接复用 SDK 模块，无需复制库到系统目录：
+
+```cmake
+cmake_minimum_required(VERSION 3.13)
+project(my_app LANGUAGES CXX)
+include(/path/to/xege-sdk/cmake/EgeSDK.cmake)
+add_executable(my_app main.cpp)
+target_link_libraries(my_app PRIVATE EGE::EGE)
+```
+
+使用 macOS 时如需设置最低部署目标，在 `project()` 之前设置 `CMAKE_OSX_DEPLOYMENT_TARGET` 至少为 `11.0`。Linux 的 Cairo/X11 是系统动态依赖，SDK 自身为原生静态库。Windows MinGW 以 64 位为主，默认 `mingw64`，需对应具体发行版时可设置 `-DEGE_MINGW_VARIANT=redpanda` 或 `codeblocks`。需要从 Linux 交叉编译 **Windows** 时，必须显式配置 Windows toolchain 和 `-DEGE_MINGW_VARIANT=mingw-w64-debian`；不代表 Linux 原生构建。
 
 ## 支持的开发环境
 
@@ -59,11 +71,11 @@ int main()
 | [VS Code](https://code.visualstudio.com/) | 支持 | **推荐**，可配合 [EGE 插件](https://marketplace.visualstudio.com/items?itemName=wysaid.ege)使用 |
 | [小熊猫 C++](http://royqh.net/redpandacpp/) | 支持 | **推荐**，已内置 EGE，下载即可用 |
 | [Code::Blocks](https://www.codeblocks.org/) | 支持 | 已测试 25.03 |
-| MinGW / MinGW-w64 | 支持 | 支持 32/64 位 |
-| 老版本 Visual Studio | 2010 ~ 2015 | 支持但不推荐（不支持 C++17） |
-| [Dev-C++](https://sourceforge.net/projects/orwelldevcpp/) | 支持 | 已测试 5.11 |
+| MinGW-w64 | Windows x86_64 | 使用匹配的工具链静态库 |
+| 老版本 Visual Studio | 2010 ~ 2015 | 仅历史版本；不搭载未经重建验证的旧库 |
+| [Dev-C++](https://sourceforge.net/projects/orwelldevcpp/) | 历史版本 | 26.12 当前候选不搭载 Dev-C++ 旧库 |
 
-**跨平台**：支持 Linux/macOS 下基于 MinGW-W64 + Wine 的交叉编译。
+**原生跨平台（26.12 候选）**：macOS 11+（arm64/x86_64 universal，Mach-O）与 Linux x86_64（ELF）。不使用 Wine。当前 Linux SDK 仅 x86_64；其它架构请自行从源码编译。Win32 专属接口不是三平台通用 API。旧插件仍可能指向 Wine 配置，请在正式原生插件更新前使用 CMake。
 
 ## SDK 目录结构
 
@@ -80,8 +92,10 @@ xege-sdk/
 │   ├── mingw64/          # MinGW 64 位
 │   ├── redpanda/         # 小熊猫 C++ / CLion
 │   ├── codeblocks/       # Code::Blocks
-│   ├── devcpp/           # Dev-C++
-│   └── macOS/            # macOS 交叉编译
+│   ├── mingw-w64-debian/ # 显式 Windows 交叉编译库
+│   ├── macOS/            # macOS universal 原生库
+│   └── linux/x86_64/     # Linux Cairo/Xlib 原生库
+├── cmake/EgeSDK.cmake    # EGE::EGE 消费者目标
 ├── demo/                 # 示例程序源码
 ├── doc/                  # 文档
 └── man/                  # API 手册
@@ -101,7 +115,11 @@ xege-sdk/
 
 ## 版本更新说明
 
-### 当前版本：25.11（2025-11）
+### 26.12.0 候选（尚未正式发布）
+
+候选分支在经过核心产物导入、三平台 GUI 验收与用户确认前，不代表已发布。实际头文件和 `version.txt` 必须在导入后统一为 26.12.0。
+
+### 上一正式版本：25.11（2025-11）
 
 **主要亮点：**
 
@@ -118,3 +136,16 @@ xege-sdk/
 - [CHANGELOG.md](CHANGELOG.md) - 完整版本历史（25.11、24.04、20.08 等）
 - [Release-25.11.md](doc/Release-25.11.md) - 详细发布公告
 - [Release-notes.md](doc/Release-notes.md) - 在线版本说明
+
+## 发布候选构建（维护者）
+
+请从经过审核的核心固定 commit 导出的合并 ZIP，获得可信 CI 输出的 SHA-256 和完整源 commit；不再从 Jenkins `lastSuccessfulBuild` 拉取。
+
+```bash
+./update-libs.sh --archive /path/to/ege-26.12.0.zip --sha256 <64位SHA256> --source-commit <40位core-commit>
+python3 scripts/sdk_artifacts.py verify
+```
+
+导入会检查 archive hash、源 SHA、头文件版本及所有指定平台库的对象格式／架构，保存 `artifact-provenance.json` 与源 commit/submodule 文件。只在验证通过后替换 SDK payload；本地修改未提交则拒绝覆盖。提交审核好的 payload 后，在干净工作树运行 `./release.sh` 产出本地 ZIP、可选 7z 和 SHA256SUMS。Windows 安装器通过固定 commit 的 `./build-installer.sh` 或 GitHub Actions 手动构建，只打包 Windows 库并生成候选 artifact；不会自动创建 GitHub Release。安装器实际支持矩阵需单独验收。
+
+注意：SHA-256 必须来自可信固定源 commit 的构建记录，而非与文件同来源的任意不可信文本。导入不替代独立 GUI 验收。旧 VS2010、Dev-C++ 库不会被重新标记为新版本。

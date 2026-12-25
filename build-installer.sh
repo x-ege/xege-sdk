@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 # Windows candidate only. The installer source must be immutable and the SDK
 # payload verified before any executable is built. Use Git Bash, not WSL.
-INSTALLER_SHA=11bb5a6c7464870e88ca9609851799fdf6d1079a
+INSTALLER_SHA=fafb5c4833be55565875b3f2c58150057e065f2c
 if [[ $# -ne 0 ]]; then
     echo 'Use version.txt from the verified SDK; no version override or destructive clean.' >&2
     exit 1

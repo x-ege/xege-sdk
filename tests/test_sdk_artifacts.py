@@ -96,6 +96,21 @@ class SDKTest(unittest.TestCase):
         (self.root/"source-submodules.txt").write_text("+"+"b"*40+" 3rdparty/ccap\n")
         with self.assertRaisesRegex(ValueError,"invalid source-submodules"):
             sdk.verify_tree(self.root)
+    def test_fallback_component_manifest(self):
+        with zipfile.ZipFile(self.archive,"a") as z:
+            components={"version":sdk.VERSION,"source_commit":COMMIT,"candidate_only":True,
+                        "components":[{"path":path,"source_commit":COMMIT,
+                                       "file_sha256":hashlib.sha256(fixture_archive(kind)).hexdigest()}
+                                      for path,kind in sdk.REQUIRED.items()]}
+            z.writestr("ege-26.12.0/"+sdk.COMPONENTS,json.dumps(components))
+        sdk.import_zip(self.archive,sdk.digest(self.archive),COMMIT,self.root)
+        self.assertIn(sdk.COMPONENTS,sdk.verify_tree(self.root)["files"])
+        manifest=self.root/sdk.COMPONENTS
+        components=json.loads(manifest.read_text())
+        components["components"][0]["file_sha256"]="b"*64
+        manifest.write_text(json.dumps(components))
+        with self.assertRaisesRegex(ValueError,"fallback component SHA mismatch"):
+            sdk.verify_tree(self.root)
     def test_wrong_mac_archive(self):
         with self.assertRaisesRegex(ValueError,"not universal"):
             sdk.verify_archive(ar(fake_obj("coff64")),"universal")

@@ -16,6 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = "26.12.0"
 MANIFEST = "artifact-provenance.json"
+COMPONENTS = "component-provenance.json"
 PAYLOAD = ("include", "lib", "demo", "version.txt", "source-commit.txt", "source-submodules.txt")
 WINDOWS = ("msvc", "mingw64", "codeblocks", "redpanda", "mingw-w64-debian")
 REQUIRED = {
@@ -151,9 +152,27 @@ def check_payload(root, commit):
             raise ValueError(f"{path}: {exc}") from exc
 
 
+def check_components(root, commit):
+    p=root/COMPONENTS
+    if not p.exists():
+        return
+    manifest=json.loads(p.read_text())
+    require(manifest.get("version")==VERSION and manifest.get("source_commit")==commit and manifest.get("candidate_only") is True,
+            "invalid fallback component provenance")
+    records={}
+    for record in manifest.get("components", []):
+        path=record.get("path")
+        require(isinstance(path,str) and path not in records and record.get("source_commit")==commit and HEX64.fullmatch(record.get("file_sha256","")),
+                "invalid fallback component record")
+        records[path]=record
+    for path in REQUIRED:
+        require(path in records and records[path]["file_sha256"]==digest(root/path),
+                f"fallback component SHA mismatch: {path}")
+
+
 def file_hashes(root):
     files={}
-    for name in PAYLOAD:
+    for name in (*PAYLOAD, *((COMPONENTS,) if (root/COMPONENTS).exists() else ())):
         p=root/name
         for f in ([p] if p.is_file() else sorted(p.rglob("*"))):
             require(not f.is_symlink(),f"symlink in SDK: {f}")
@@ -166,6 +185,7 @@ def verify_tree(root):
     m=json.loads((root/MANIFEST).read_text())
     require(m.get("version")==VERSION and HEX64.fullmatch(m.get("archive_sha256", "")), "invalid provenance manifest")
     check_payload(root,m.get("source_commit", ""))
+    check_components(root,m["source_commit"])
     # Prevent stale binaries, even if a user copied over a previously checked SDK.
     allowed=set(WINDOWS)|{"macOS","linux"}
     require(set(p.name for p in (root/"lib").iterdir()) <= allowed,"unexpected legacy library directory")
@@ -179,7 +199,7 @@ def import_zip(archive, sha, commit, root):
     require(HEX64.fullmatch(sha),"archive SHA-256 must be a full lowercase hex digest")
     require(digest(archive)==sha,"archive SHA-256 mismatch")
     # Make no SDK modifications until all validation is complete.
-    status=subprocess.run(["git","-C",str(root),"status","--porcelain","--",*PAYLOAD,MANIFEST],check=True,text=True,stdout=subprocess.PIPE)
+    status=subprocess.run(["git","-C",str(root),"status","--porcelain","--",*PAYLOAD,MANIFEST,COMPONENTS],check=True,text=True,stdout=subprocess.PIPE)
     require(not status.stdout.strip(),"SDK payload has local edits; preserve or commit them before import")
     with tempfile.TemporaryDirectory(prefix=".sdk-import-",dir=root.parent) as tmp:
         tmp=Path(tmp)
@@ -188,6 +208,7 @@ def import_zip(archive, sha, commit, root):
         # Current core optionally emits VS2019/VS2022 raw toolchain directories.
         # Canonical SDK only carries supported artifacts, with no old-version fallback.
         check_payload(src,commit)
+        check_components(src,commit)
         staged=tmp/"staged"; staged.mkdir()
         for item in PAYLOAD:
             if item=="lib":
@@ -196,17 +217,19 @@ def import_zip(archive, sha, commit, root):
                     shutil.copytree(src/item/d, staged/item/d)
             elif (src/item).is_dir(): shutil.copytree(src/item,staged/item)
             else: shutil.copy2(src/item,staged/item)
+        if (src/COMPONENTS).is_file(): shutil.copy2(src/COMPONENTS,staged/COMPONENTS)
         manifest={"version":VERSION,"source_commit":commit,"archive_sha256":sha,"files":file_hashes(staged)}
         (staged/MANIFEST).write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
         verify_tree(staged)
         backup=tmp/"backup"; backup.mkdir()
         replaced=[]; saved=[]
         try:
-            for name in (*PAYLOAD,MANIFEST):
+            for name in (*PAYLOAD,MANIFEST,COMPONENTS):
                 dst=root/name
                 if dst.exists():
                     dst.rename(backup/name); saved.append(name)
-                (staged/name).rename(dst); replaced.append(name)
+                if (staged/name).exists():
+                    (staged/name).rename(dst); replaced.append(name)
         except Exception:
             for name in replaced:
                 (root/name).rename(staged/name)
@@ -226,6 +249,7 @@ def stage_windows(root,dest):
         if d!="mingw-w64-debian": shutil.copytree(root/"lib"/d,dest/"lib"/d)
     for f in ("version.txt","source-commit.txt","source-submodules.txt",MANIFEST):
         shutil.copy2(root/f,dest/f)
+    if (root/COMPONENTS).is_file(): shutil.copy2(root/COMPONENTS,dest/COMPONENTS)
 
 
 def main():

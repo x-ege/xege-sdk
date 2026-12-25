@@ -20,6 +20,7 @@ fi
 mkdir "$DIR"
 cp -R cmake include lib demo man doc .vscode "$DIR/"
 cp CMakeLists.txt README.md CHANGELOG.md version.txt source-commit.txt source-submodules.txt artifact-provenance.json egelogo.jpg "$DIR/"
+if [[ -f component-provenance.json ]]; then cp component-provenance.json "$DIR/"; fi
 cp README.md "$DIR/说明.txt"
 mkdir -p "$DIR/scripts" "$DIR/tests"
 cp scripts/sdk_artifacts.py "$DIR/scripts/"

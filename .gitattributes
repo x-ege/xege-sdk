@@ -22,3 +22,4 @@ demo/** -text
 version.txt -text
 source-commit.txt -text
 source-submodules.txt -text
+component-provenance.json -text

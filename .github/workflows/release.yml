@@ -1,6 +1,8 @@
 name: Build verified Windows installer candidate
 
 on:
+  pull_request:
+    branches: [ main, master ]
   workflow_dispatch:
   push:
     tags:
@@ -56,6 +58,10 @@ jobs:
           Copy-Item "ege-installer\dist\$file" dist
           $hash = (Get-FileHash "dist\$file" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $file" | Set-Content -Encoding ascii "dist\SHA256SUMS"
+      - name: Verify actual installer UI and disposable compiler copies
+        shell: pwsh
+        run: |
+          .\scripts\smoke-installer-ui.ps1 -Installer "dist\ege-installer-$env:EGE_VERSION.exe" -ExpectedVersion "$env:EGE_VERSION" -WindowsSdk "$env:RUNNER_TEMP\ege-windows-sdk"
       - uses: actions/upload-artifact@v4
         with:
           name: windows-installer-candidate-${{ env.EGE_VERSION }}

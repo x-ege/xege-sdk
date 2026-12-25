@@ -99,6 +99,7 @@ def verify_archive(data, kind):
 
 def safe_zip_extract(source, dest):
     with zipfile.ZipFile(source) as z:
+        require(len(z.infolist()) <= 20000 and sum(m.file_size for m in z.infolist()) <= 2*1024**3, "archive exceeds SDK extraction limits")
         seen = set()
         for m in z.infolist():
             p = PurePosixPath(m.filename)
@@ -127,7 +128,11 @@ def check_payload(root, commit):
     for item in PAYLOAD:
         require((root/item).exists(), f"missing package path: {item}")
     require((root/"source-commit.txt").read_text().strip()==commit, "archive source commit does not match requested commit")
-    require((root/"source-submodules.txt").read_text().strip(), "empty source-submodules provenance")
+    submodules = (root/"source-submodules.txt").read_text().splitlines()
+    # git submodule status uses a leading space for matching checkout and '-' for
+    # uninitialized pinned source. '+' (mismatch) and 'U' (conflict) are rejected.
+    require(submodules and all(re.fullmatch(r"[ -][0-9a-f]{40}\s+\S+(?:\s+.*)?", line) for line in submodules), "invalid source-submodules provenance")
+    require(any(re.match(r"[ -][0-9a-f]{40}\s+3rdparty/ccap(?:\s|$)", line) for line in submodules), "missing pinned ccap submodule provenance")
     require((root/"version.txt").read_text().strip()==VERSION, "archive version mismatch")
     for file in ("ege.h", "ege.zh_CN.h"):
         header=(root/"include"/file).read_text(encoding="utf-8-sig")
@@ -164,6 +169,8 @@ def verify_tree(root):
     # Prevent stale binaries, even if a user copied over a previously checked SDK.
     allowed=set(WINDOWS)|{"macOS","linux"}
     require(set(p.name for p in (root/"lib").iterdir()) <= allowed,"unexpected legacy library directory")
+    observed = {p.relative_to(root).as_posix() for p in (root/"lib").rglob("*") if p.is_file() and p.suffix.lower() in (".a", ".lib")}
+    require(observed == set(REQUIRED), "unexpected or missing static archive in verified SDK")
     require(file_hashes(root)==m.get("files"), "SDK files differ from verified artifact manifest")
     return m
 

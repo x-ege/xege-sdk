@@ -42,7 +42,7 @@ def create_zip(path, invalid=None):
         z.writestr("ege-26.12.0/demo/sample.cpp","int main(){}")
         z.writestr("ege-26.12.0/version.txt","26.12.0\n")
         z.writestr("ege-26.12.0/source-commit.txt",COMMIT+"\n")
-        z.writestr("ege-26.12.0/source-submodules.txt","b"*40+" 3rdparty/ccap\n")
+        z.writestr("ege-26.12.0/source-submodules.txt"," "+"b"*40+" 3rdparty/ccap\n")
         for p,kind in sdk.REQUIRED.items():
             z.writestr("ege-26.12.0/"+p,fixture_archive("coff64" if p==invalid else kind))
         z.writestr("ege-26.12.0/lib/vs2010/old.lib",b"legacy")
@@ -91,6 +91,11 @@ class SDKTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"unsafe archive path"):
             sdk.import_zip(bad,sdk.digest(bad),COMMIT,self.root)
         self.assertFalse((self.base/"escaped").exists())
+    def test_submodule_mismatch_rejected(self):
+        sdk.import_zip(self.archive,sdk.digest(self.archive),COMMIT,self.root)
+        (self.root/"source-submodules.txt").write_text("+"+"b"*40+" 3rdparty/ccap\n")
+        with self.assertRaisesRegex(ValueError,"invalid source-submodules"):
+            sdk.verify_tree(self.root)
     def test_wrong_mac_archive(self):
         with self.assertRaisesRegex(ValueError,"not universal"):
             sdk.verify_archive(ar(fake_obj("coff64")),"universal")

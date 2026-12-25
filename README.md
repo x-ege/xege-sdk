@@ -75,7 +75,7 @@ target_link_libraries(my_app PRIVATE EGE::EGE)
 | 老版本 Visual Studio | 2010 ~ 2015 | 仅历史版本；不搭载未经重建验证的旧库 |
 | [Dev-C++](https://sourceforge.net/projects/orwelldevcpp/) | 历史版本 | 26.12 当前候选不搭载 Dev-C++ 旧库 |
 
-**原生跨平台（26.12 候选）**：macOS 11+（arm64/x86_64 universal，Mach-O）与 Linux x86_64（ELF）。不使用 Wine。当前 Linux SDK 仅 x86_64；其它架构请自行从源码编译。Win32 专属接口不是三平台通用 API。旧插件仍可能指向 Wine 配置，请在正式原生插件更新前使用 CMake。
+**原生跨平台（26.12 候选）**：macOS 11+（arm64/x86_64 universal，Mach-O）与 Linux x86_64（ELF）。不使用 Wine。当前 Linux SDK 仅 x86_64；其它架构请自行从源码编译。Win32 专属接口不是三平台通用 API；旧 GMP 分形 demo 使用 Win32 窗口 API，仅在 Windows 有 GMP 时构建。旧插件仍可能指向 Wine 配置，请在正式原生插件更新前使用 CMake。
 
 ## SDK 目录结构
 

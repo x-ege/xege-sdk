@@ -148,4 +148,4 @@ python3 scripts/sdk_artifacts.py verify
 
 导入会检查 archive hash、源 SHA、头文件版本及所有指定平台库的对象格式／架构，保存 `artifact-provenance.json` 与源 commit/submodule 文件。只在验证通过后替换 SDK payload；本地修改未提交则拒绝覆盖。提交审核好的 payload 后，在干净工作树运行 `./release.sh` 产出本地 ZIP、可选 7z 和 SHA256SUMS。Windows 安装器通过固定 commit 的 `./build-installer.sh` 或 GitHub Actions 手动构建，只打包 Windows 库并生成候选 artifact；不会自动创建 GitHub Release。安装器实际支持矩阵需单独验收。
 
-注意：SHA-256 必须来自可信固定源 commit 的构建记录，而非与文件同来源的任意不可信文本。导入不替代独立 GUI 验收。旧 VS2010、Dev-C++ 库不会被重新标记为新版本。
+注意：SHA-256 必须来自可信固定源 commit 的构建记录，而非与文件同来源的任意不可信文本。导入不替代独立 GUI 验收。旧 VS2010、Dev-C++ 库不会被重新标记为新版本。历史 Win32 GMP 示例不在默认 demo 构建矩阵内；仅在 Windows 配备与当前编译/静态链接参数兼容的 GMP 后使用 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON` 显式启用。

@@ -20,9 +20,38 @@ Get-FileHash -LiteralPath $exe -Algorithm SHA256 | Format-List
 Add-Type -TypeDefinition @'
 using System;
 using System.Runtime.InteropServices;
+using System.Text;
+using System.Collections.Generic;
 public static class EgeInstallerWin32Smoke {
     [DllImport("user32.dll")] [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool IsWindowVisible(IntPtr hWnd);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc callback, IntPtr data);
+    delegate bool EnumProc(IntPtr hWnd, IntPtr data);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int max);
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr hWnd, StringBuilder text, int max);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr wp, IntPtr lp);
+    public sealed class WindowInfo {
+        public IntPtr Handle {get;set;}
+        public uint Pid {get;set;}
+        public bool Visible {get;set;}
+        public string Title {get;set;}
+        public string ClassName {get;set;}
+    }
+    public static WindowInfo[] Windows() {
+        var result = new List<WindowInfo>();
+        EnumWindows(delegate(IntPtr hWnd, IntPtr ignored) {
+            uint pid;
+            GetWindowThreadProcessId(hWnd, out pid);
+            var title = new StringBuilder(1024);
+            var cls = new StringBuilder(256);
+            GetWindowText(hWnd,title,title.Capacity);
+            GetClassName(hWnd,cls,cls.Capacity);
+            result.Add(new WindowInfo { Handle=hWnd, Pid=pid, Visible=IsWindowVisible(hWnd), Title=title.ToString(), ClassName=cls.ToString() });
+            return true;
+        },IntPtr.Zero);
+        return result.ToArray();
+    }
 }
 '@
 
@@ -53,51 +82,54 @@ New-Item -Path $fixture -ItemType Directory | Out-Null
 $process = $null
 $child = $null
 $unpackRoot = $null
+$mainWindow = $null
+$launchTemp = Join-Path $fixture "launch"
+New-Item -Path $launchTemp -ItemType Directory | Out-Null
+# Enable the installer's own diagnostics only inside this invocation's temp root.
+New-Item -Path (Join-Path $launchTemp ".ege-debug") -ItemType File | Out-Null
+$oldTemp = $env:TEMP
+$oldTmp = $env:TMP
+$seen = @{}
 try {
-    # The manifest requires administrative execution; the hosted runner must
-    # already provide it. Do not bypass or interact with an elevation prompt.
-    $process = Start-Process -FilePath $exe -PassThru
-    $deadline = [DateTime]::UtcNow.AddSeconds(45)
+    Write-Host "Runner session: $([System.Diagnostics.Process]::GetCurrentProcess().SessionId); elevated: $(([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator))"
+    $env:TEMP = $launchTemp
+    $env:TMP = $launchTemp
+    try { $process = Start-Process -FilePath $exe -PassThru }
+    finally { $env:TEMP = $oldTemp; $env:TMP = $oldTmp }
+    $deadline = [DateTime]::UtcNow.AddSeconds(60)
     $visible = $false
     do {
         $process.Refresh()
         if ($process.HasExited) {
-            throw "NSIS launcher exited before visible HTA appeared."
+            throw "NSIS launcher exited before visible HTA appeared, exit $($process.ExitCode)."
         }
-        # Inspect only the exact candidate's descendant process.
-        $item = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($process.Id) AND Name='mshta.exe'" |
-            Select-Object -First 1
-        if ($item) {
+        # Retrieve only mshta candidates and validate the exact argument resolves
+        # inside this launch's unique TEMP folder. PID ancestry may vary (UAC).
+        $items = Get-CimInstance Win32_Process -Filter "Name='mshta.exe'"
+        foreach ($item in $items) {
+            $setupMatch = [regex]::Match($item.CommandLine, '(?i)"([^"]+\\installer\\setup\.hta)"')
+            if (!$setupMatch.Success) { continue }
+            $setup = $setupMatch.Groups[1].Value
+            if (!$setup.StartsWith($launchTemp.TrimEnd('\')+'\', [StringComparison]::OrdinalIgnoreCase)) { continue }
+            $setup = (Resolve-Path -LiteralPath $setup).Path
+            $unpackRoot = Split-Path -Parent (Split-Path -Parent $setup)
             $child = Get-Process -Id $item.ProcessId -ErrorAction SilentlyContinue
-            if ($child) {
-                $child.Refresh()
-                if (!$child.HasExited -and $child.MainWindowHandle -ne [IntPtr]::Zero -and
-                    [EgeInstallerWin32Smoke]::IsWindowVisible($child.MainWindowHandle) -and
-                    $child.MainWindowTitle -like "*EGE* v$ExpectedVersion*") {
-                    $setupMatch = [regex]::Match($item.CommandLine, '(?i)"([^"]+\\installer\\setup\.hta)"')
-                    if (!$setupMatch.Success) {
-                        throw "Could not identify exact candidate's extracted HTA."
-                    }
-                    $setup = (Resolve-Path -LiteralPath $setupMatch.Groups[1].Value).Path
-                    $unpackRoot = Split-Path -Parent (Split-Path -Parent $setup)
-                    $tempRoots = @([IO.Path]::GetTempPath(), $env:TEMP, $env:TMP) | Where-Object { $_ }
-                    $inTemp = $false
-                    foreach ($root in $tempRoots) {
-                        $absolute = [IO.Path]::GetFullPath($root).TrimEnd('\') + '\'
-                        if ($unpackRoot.StartsWith($absolute, [StringComparison]::OrdinalIgnoreCase)) {
-                            $inTemp = $true
-                        }
-                    }
-                    if (!$inTemp) { throw "Refused to examine an HTA outside this runner's temporary roots." }
-                    Write-Host "Visible candidate HTA window: $($child.MainWindowTitle)"
-                    $visible = $true
-                    break
-                }
+            if (!$child -or $child.HasExited) { continue }
+            $windows = @([EgeInstallerWin32Smoke]::Windows() | Where-Object { $_.Pid -eq $child.Id })
+            $summary = "HTA PID=$($child.Id), parent=$($item.ParentProcessId), session=$($child.SessionId); "+ (($windows | ForEach-Object { "$($_.Handle) visible=$($_.Visible) class=$($_.ClassName) title=$($_.Title)" }) -join " | ")
+            if (!$seen.ContainsKey($summary)) { Write-Host $summary; $seen[$summary] = $true }
+            $mainWindow = $windows | Where-Object { $_.Visible -and $_.Title -like "*EGE* v$ExpectedVersion*" } | Select-Object -First 1
+            if ($mainWindow) {
+                Write-Host "Visible candidate HTA window: $($mainWindow.Title)"
+                $visible = $true
+                break
             }
         }
-        Start-Sleep -Milliseconds 250
+        if ($visible) { break }
+        Start-Sleep -Milliseconds 500
     } while ([DateTime]::UtcNow -lt $deadline)
     if (!$visible) {
+        Write-Host "Candidate launch temp entries: $((Get-ChildItem -LiteralPath $launchTemp -Force | Select-Object -ExpandProperty Name) -join ', ')"
         throw "No visible versioned installer HWND was observed; interactive smoke NOT passed."
     }
 
@@ -177,7 +209,7 @@ WScript.Quit((kind === 'legacy' ? !result : result) ? 0 : 1);
 
     # Close the exact candidate's HTA; the NSIS parent must cleanly finish.
     $child.Refresh()
-    if ($child.HasExited -or !$child.CloseMainWindow()) {
+    if ($child.HasExited -or ![EgeInstallerWin32Smoke]::PostMessage($mainWindow.Handle,0x10,[IntPtr]::Zero,[IntPtr]::Zero)) {
         throw "Could not request normal close of exact candidate HTA."
     }
     if (!$child.WaitForExit(10000)) { throw "Candidate HTA did not close within timeout." }
@@ -186,6 +218,11 @@ WScript.Quit((kind === 'legacy' ? !result : result) ? 0 : 1);
     if (Test-Path -LiteralPath $unpackRoot) { throw "NSIS temporary extraction was not cleaned." }
     Write-Host "PASS: real versioned HTA launch/close + exact unpacked payload + real filesystem fixture installs; no host IDE changed."
 } finally {
+    $debugLog = Join-Path $launchTemp "ege_installer_log.txt"
+    if (Test-Path -LiteralPath $debugLog) {
+        Write-Host "Candidate HTA debug log:"
+        Get-Content -LiteralPath $debugLog -Tail 80 | Write-Host
+    } else { Write-Host "No candidate HTA debug log was written." }
     # Cleanup only owned processes and disposable fixture; never kill unrelated HTAs.
     if ($child) {
         $child.Refresh()

@@ -15,6 +15,6 @@ jobs:
       - run: python3 scripts/sdk_artifacts.py verify
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
       - run: cmake --build build --target demos --parallel
-      - run: lipo -verify_arch arm64 x86_64 build/graph_5star
+      - run: lipo build/graph_5star -verify_arch arm64 x86_64
       - run: cmake -S tests/consumer -B build/consumer -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES='arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
       - run: cmake --build build/consumer && ctest --test-dir build/consumer --output-on-failure

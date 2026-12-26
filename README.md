@@ -118,7 +118,7 @@ xege-sdk/
 
 ### 26.12.0 候选（尚未正式发布）
 
-此候选已导入核心 3a03bff935bcaad1284dcbb40c40b703bc0a9804 的固定产物，实际头文件和 `version.txt` 均为 26.12.0。由于 GitHub 托管 macOS 构建排队，采用同源 GitHub Actions 14 个 Windows/Linux 组件和本地重新构建的 universal macOS 库组装的候选 ZIP，不是官方 CI 合并产物。详见 `component-provenance.json` 和 `artifact-provenance.json`；三平台完整验收和用户确认之前并非正式发布。
+此候选已导入核心 c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e 的固定产物，实际头文件和 `version.txt` 均为 26.12.0。由于 GitHub 托管 macOS 构建排队，采用同源 GitHub Actions 14 个 Windows/Linux 组件和本地重新构建的 universal macOS 库组装的候选 ZIP，不是官方 CI 合并产物。详见 `component-provenance.json` 和 `artifact-provenance.json`；三平台完整验收和用户确认之前并非正式发布。
 
 更多 26.12 变更见 [CHANGELOG](CHANGELOG.md) 与 [安装和工具链指南](doc/Installation-26.12.md)。
 

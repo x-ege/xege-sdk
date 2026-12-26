@@ -15,3 +15,19 @@ add_executable(sdk_random_contract random.cpp)
 target_link_libraries(sdk_random_contract PRIVATE EGE::EGE)
 add_test(NAME sdk-random-contract COMMAND sdk_random_contract)
 set_tests_properties(sdk-random-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
+
+# Exact core public-API regressions, linked against the packaged prebuilt
+# library rather than the core source tree.
+add_executable(sdk_wide_format_contract wide_format_contract_test.cpp)
+target_link_libraries(sdk_wide_format_contract PRIVATE EGE::EGE)
+add_test(NAME sdk-wide-format-contract COMMAND sdk_wide_format_contract)
+set_tests_properties(sdk-wide-format-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
+
+if(APPLE OR (CMAKE_SYSTEM_NAME STREQUAL "Linux"))
+    foreach(contract IN ITEMS stroke_tile fill_index)
+        add_executable(sdk_${contract}_contract "${contract}_contract_test.cpp")
+        target_link_libraries(sdk_${contract}_contract PRIVATE EGE::EGE)
+        add_test(NAME sdk-${contract}-contract COMMAND sdk_${contract}_contract)
+        set_tests_properties(sdk-${contract}-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
+    endforeach()
+endif()

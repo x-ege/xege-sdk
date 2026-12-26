@@ -16,7 +16,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     env:
-      INSTALLER_SHA: 079dc40aa46c054c8d324a27b4e36dd4e2eab9ca
+      INSTALLER_SHA: 79b0a5cf1a0680ad92eef905644aeea51a05f0f4
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: x-ege/ege-installer
-          ref: 079dc40aa46c054c8d324a27b4e36dd4e2eab9ca
+          ref: 79b0a5cf1a0680ad92eef905644aeea51a05f0f4
           path: ege-installer
       - name: Verify installer revision
         shell: pwsh

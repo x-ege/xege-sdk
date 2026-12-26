@@ -143,7 +143,7 @@ try {
         throw "Unpacked installer version is not the expected candidate."
     }
     $dirNames = @(Get-ChildItem -LiteralPath "$libs\lib" -Directory | Select-Object -ExpandProperty Name)
-    if (Compare-Object @("msvc", "mingw64", "codeblocks", "redpanda") $dirNames) {
+    if (Compare-Object @("msvc", "mingw64", "codeblocks", "redpanda", "clion") $dirNames) {
         throw "Unexpected library directories in actual unpacked Windows EXE."
     }
     foreach ($sourceFile in (Get-ChildItem -LiteralPath "$libs\include","$libs\lib" -File -Recurse)) {
@@ -151,11 +151,28 @@ try {
         Assert-SameFile (Join-Path $sdk $relative) $sourceFile.FullName
     }
     $expectedDirs = @("$sdk\include","$sdk\lib\msvc","$sdk\lib\mingw64",
-        "$sdk\lib\codeblocks","$sdk\lib\redpanda")
+        "$sdk\lib\codeblocks","$sdk\lib\redpanda","$sdk\lib\clion")
     foreach ($sourceFile in (Get-ChildItem -LiteralPath $expectedDirs -File -Recurse)) {
         $relative = $sourceFile.FullName.Substring($sdk.Length).TrimStart('\')
         Assert-SameFile $sourceFile.FullName (Join-Path $libs $relative)
     }
+
+    # Legal redistribution material must match the verified SDK byte-for-byte.
+    foreach ($name in @("LICENSE","THIRD_PARTY_NOTICES.md","source-commit.txt","source-submodules.txt")) {
+        Assert-SameFile (Join-Path $sdk $name) (Join-Path $libs $name)
+    }
+    foreach ($dir in @("licenses","source")) {
+        foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $sdk $dir) -File -Recurse)) {
+            $rel = $f.FullName.Substring($sdk.Length).TrimStart('\')
+            Assert-SameFile $f.FullName (Join-Path $libs $rel)
+        }
+        foreach ($f in (Get-ChildItem -LiteralPath (Join-Path $libs $dir) -File -Recurse)) {
+            $rel = $f.FullName.Substring($libs.Length).TrimStart('\')
+            Assert-SameFile (Join-Path $sdk $rel) $f.FullName
+        }
+    }
+    Assert-SameFile "$sdk\source\xege-$ExpectedVersion-source.tar.gz" "$libs\source\xege-$ExpectedVersion-source.tar.gz"
+    Write-Host "Complete legal and corresponding-source payload matches SDK."
 
     # Execute the EXE's actual installer.js in Windows Script Host with real COM
     # filesystem methods, writing only to disposable fake compiler paths.
@@ -176,7 +193,10 @@ var ide = {
   found: true,
   supported: true
 };
-if (kind === 'vs') ide.msvcPath = target;
+if (kind === 'vs') {
+  ide.msvcPath = target;
+  ide.msvcVersion = String(new ActiveXObject('WScript.Shell').ExpandEnvironmentStrings('%VCToolsVersion%')).replace(/\\+$/, '');
+}
 var result;
 Installer.install([ide], function () {}, function (ok) { result = ok; }, libs);
 if (typeof result !== 'boolean') WScript.Quit(2);
@@ -211,6 +231,8 @@ WScript.Quit((kind === 'legacy' ? !result : result) ? 0 : 1);
     }
 
     & (Join-Path $PSScriptRoot 'smoke-upgrade.ps1') -OldSdk $OldSdk -NewSdk $libs -InstallerJs "$unpackRoot\installer\installer.js" -MingwGpp $MingwGpp -OldInstaller $OldInstaller
+
+    & (Join-Path $PSScriptRoot 'smoke-ide-variants.ps1') -NewSdk $libs -InstallerJs "$unpackRoot\installer\installer.js" -MingwGpp $MingwGpp
 
     # Close the exact candidate's HTA; the NSIS parent must cleanly finish.
     $child.Refresh()

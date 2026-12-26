@@ -30,7 +30,7 @@ function AssertSnapshot($before,$after,[string]$label) {
 function Seed([string]$sdk,[string]$dest,[string]$kind) {
     New-Item -ItemType Directory -Path "$dest\include","$dest\lib" -Force | Out-Null
     Copy-Item -LiteralPath "$sdk\include\ege.h","$sdk\include\graphics.h","$sdk\include\ege" -Destination "$dest\include" -Recurse -Force
-    if ($kind -eq 'vs') {
+    if ($kind -eq 'vs' -or $kind -eq 'v141') {
       foreach ($a in @('x86','x64')) {
         $d = if ($a -eq 'x64') {'amd64'} else {$a}
         New-Item -ItemType Directory -Path "$dest\lib\$d" -Force | Out-Null
@@ -51,11 +51,14 @@ var args = WScript.Arguments;
 var dest = args.Item(0), kind = args.Item(1), action = args.Item(2), sdk = args.Item(3);
 var ide = {
   path:dest, found:true, supported:true, egeInstalled:true,
-  type:kind === 'legacy' ? 'devcpp' : kind,
+  type:kind === 'legacy' ? 'devcpp' : kind === 'v141' ? 'vs' : kind,
   name:kind === 'mingw' ? 'MinGW-w64 isolated fixture' : kind === 'vs' ? 'Visual Studio isolated fixture' : 'Dev-C++ isolated fixture',
   includePath:dest + '\\include', libPath:dest + '\\lib'
 };
-if (kind==='vs') ide.msvcPath=dest;
+if (kind==='vs' || kind==='v141') {
+  ide.msvcPath=dest;
+  ide.msvcVersion=kind==='v141' ? '14.16.27023' : String(new ActiveXObject('WScript.Shell').ExpandEnvironmentStrings('%VCToolsVersion%')).replace(/\\+$/, '');
+}
 var result;
 Installer[action]([ide],function(){},function(ok,message){result=ok; WScript.Echo(message);},sdk);
 WScript.Quit(result===true ? 0 : result===false ? 1 : 2);
@@ -93,16 +96,16 @@ int main() {
       Write-Host "Native compiled pixel consumer passed: $kind / $phase"
     }
     $oldVersion = if ($OldInstaller) {'25.11.1'} else {'25.11.0'}
-    foreach ($kind in @('legacy','vs','mingw')) {
+    foreach ($kind in @('legacy','v141','vs','mingw')) {
       $dest=Join-Path $fixture $kind
       Seed $old $dest $kind
       $before=Snapshot $dest
       # Old official 25.11 SDK files copied to isolated IDE-shaped fixture.
-      if ($kind -eq 'legacy') {
+      if ($kind -eq 'legacy' -or $kind -eq 'v141') {
         InvokeFixture $dest $kind install $false
         InvokeFixture $dest $kind uninstall $false
         AssertSnapshot $before (Snapshot $dest) 'legacy official 25.11 files'
-        Write-Host 'Legacy Dev-C++ official 25.11 SDK fixture unchanged (install/uninstall blocked).'
+        Write-Host 'Legacy $kind official old SDK fixture unchanged (install/uninstall blocked).'
         continue
       }
       BuildConsumer $dest $kind $oldVersion

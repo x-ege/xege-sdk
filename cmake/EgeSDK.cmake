@@ -33,9 +33,22 @@ if(WIN32)
         if(CMAKE_VS_PLATFORM_TOOLSET_VERSION)
             _ege_sdk_check_msvc_version("${CMAKE_VS_PLATFORM_TOOLSET_VERSION}")
         endif()
-        if(CMAKE_CXX_COMPILER_LINKER_VERSION AND CMAKE_CXX_COMPILER_LINKER_ID STREQUAL "MSVC")
-            _ege_sdk_check_msvc_version("${CMAKE_CXX_COMPILER_LINKER_VERSION}")
+        # Modern CMake exposes actual linker metadata. Older versions or
+        # abbreviated values require checking the selected Microsoft link.exe.
+        set(_ege_link_version "")
+        if(CMAKE_CXX_COMPILER_LINKER_ID STREQUAL "MSVC" AND
+           CMAKE_CXX_COMPILER_LINKER_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+")
+            set(_ege_link_version "${CMAKE_CXX_COMPILER_LINKER_VERSION}")
+        elseif(CMAKE_LINKER MATCHES "[Ll][Ii][Nn][Kk]\\.[Ee][Xx][Ee]$")
+            execute_process(COMMAND "${CMAKE_LINKER}" /?
+                OUTPUT_VARIABLE _ege_link_help ERROR_VARIABLE _ege_link_error)
+            string(REGEX MATCH "[0-9]+\\.[0-9]+\\.[0-9]+(\\.[0-9]+)?"
+                _ege_link_version "${_ege_link_help}\n${_ege_link_error}")
         endif()
+        if(NOT _ege_link_version)
+            message(FATAL_ERROR "Cannot verify actual Microsoft linker version: XEGE 26.12 requires linker 14.29.30133 or newer.")
+        endif()
+        _ege_sdk_check_msvc_version("${_ege_link_version}")
         if(CMAKE_SIZEOF_VOID_P EQUAL 8)
             set(_ege_arch x64)
         elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)

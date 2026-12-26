@@ -162,8 +162,8 @@ class SDKTest(unittest.TestCase):
             "set(CMAKE_CXX_COMPILER_LINKER_VERSION \"${TEST_LINKER}\")\n"
             f'include("{module}")\n')
         cases=[("1916","14.16","14.16",False),("1928","14.28","14.28",False),
-               ("1929","14.29","14.29",True),("1929","14.29.30132","14.29.30132",False),("1929","14.29.30133","14.29.30133",True),("1938","14.38","14.28",False),
-               ("1938","14.28","14.38",False),("1944","14.44","14.44",True)]
+               ("1929","14.29","14.29.30133",True),("1929","14.29.30132","14.29.30132",False),("1929","14.29.30133","14.29.30133",True),("1938","14.38","14.28",False),
+               ("1938","14.28","14.38",False),("1944","14.44","14.44.35207",True)]
         for i,(compiler,toolset,linker,accepted) in enumerate(cases):
             result=subprocess.run(["cmake","-S",str(src),"-B",str(self.base/f"guard-{i}"),
                 "-G","Ninja" if sys.platform=="win32" else "Unix Makefiles",

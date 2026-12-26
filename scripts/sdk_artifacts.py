@@ -11,19 +11,23 @@ import stat
 import struct
 import subprocess
 import tempfile
+import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = "26.12.0"
 MANIFEST = "artifact-provenance.json"
 COMPONENTS = "component-provenance.json"
-PAYLOAD = ("include", "lib", "demo", "version.txt", "source-commit.txt", "source-submodules.txt")
-WINDOWS = ("msvc", "mingw64", "codeblocks", "redpanda", "mingw-w64-debian")
+PAYLOAD = ("include", "lib", "demo", "version.txt", "source-commit.txt", "source-submodules.txt",
+           "LICENSE", "THIRD_PARTY_NOTICES.md", "licenses", "source")
+WINDOWS = ("msvc", "mingw64", "codeblocks", "redpanda", "clion", "mingw-w64-debian")
+MINGW = tuple(x for x in WINDOWS if x != "msvc")
+FIXED_COMPILERS = {"codeblocks":"14.2.0", "clion":"13.1.0", "redpanda":"11.4.0"}
 REQUIRED = {
     "lib/msvc/x64/graphics.lib": "coff64", "lib/msvc/x64/graphicsd.lib": "coff64",
     "lib/msvc/x86/graphics.lib": "coff32", "lib/msvc/x86/graphicsd.lib": "coff32",
     "lib/mingw64/libgraphics.a": "coff64", "lib/codeblocks/libgraphics.a": "coff64",
-    "lib/redpanda/libgraphics.a": "coff64", "lib/mingw-w64-debian/libgraphics.a": "coff64",
+    "lib/redpanda/libgraphics.a": "coff64", "lib/clion/libgraphics.a": "coff64", "lib/mingw-w64-debian/libgraphics.a": "coff64",
     "lib/macOS/libgraphics.a": "universal", "lib/linux/x86_64/libgraphics.a": "elf64",
 }
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
@@ -124,6 +128,67 @@ def safe_zip_extract(source, dest):
     return children[0]
 
 
+def check_legal_payload(root, commit):
+    license_path=root/"LICENSE"
+    require(license_path.is_file() and "GNU LESSER GENERAL PUBLIC LICENSE" in license_path.read_text(encoding="utf-8")
+            and "Version 2.1" in license_path.read_text(encoding="utf-8"), "missing LGPL-2.1 license text")
+    notice=root/"THIRD_PARTY_NOTICES.md"
+    require(notice.is_file() and notice.stat().st_size>0, "missing third-party notices")
+    texts=[f for f in (root/"licenses").rglob("*") if f.is_file()]
+    require(texts and all(f.stat().st_size>0 for f in texts), "missing third-party license texts")
+    source=root/"source"/f"xege-{VERSION}-source.tar.gz"
+    require(source.is_file() and source.stat().st_size>0, "missing corresponding source archive")
+    # Inspect without extracting or following links. The source tree may contain
+    # benign git-tracked symlinks, but links must stay inside its root.
+    with tarfile.open(source, "r:gz") as tar:
+        members=tar.getmembers()
+        require(0<len(members)<=20000 and sum(m.size for m in members)<=2*1024**3,
+                "corresponding source archive exceeds limits")
+        roots=set()
+        for m in members:
+            path=PurePosixPath(m.name)
+            require(path.parts and not path.is_absolute() and ".." not in path.parts, "unsafe corresponding source archive path")
+            roots.add(path.parts[0])
+            require(m.isfile() or m.isdir() or m.issym(), "unsupported corresponding source archive entry")
+            if m.issym():
+                link=PurePosixPath(m.linkname)
+                depth=len(path.parts)-1
+                require(not link.is_absolute(), "unsafe source symlink")
+                for part in link.parts:
+                    depth += -1 if part==".." else 1
+                    require(depth>=1, "unsafe source symlink")
+        require(len(roots)==1, "expected one corresponding source archive root")
+        prefix=next(iter(roots))
+        def read(name):
+            f=tar.extractfile(f"{prefix}/{name}")
+            require(f is not None, f"missing corresponding source {name}")
+            return f.read()
+        require(read("LICENSE")==license_path.read_bytes(), "source and distributed license differ")
+        require(read("source-commit.txt").decode().strip()==commit, "corresponding source commit mismatch")
+        require(read("source-submodules.txt").decode().splitlines()==(root/"source-submodules.txt").read_text().splitlines(),
+                "corresponding source submodules mismatch")
+        require(len(read("3rdparty/ccap/LICENSE"))>0, "missing ccap license in corresponding source")
+
+
+def check_toolchains(root):
+    for name in MINGW:
+        directory=root/"lib"/name
+        profile=json.loads((directory/"toolchain.json").read_text())
+        version=profile.get("compiler_version","")
+        require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",version), f"invalid compiler version: {name}")
+        require((directory/"compiler-version.txt").read_text().strip()==version, f"compiler metadata mismatch: {name}")
+        if name in FIXED_COMPILERS:
+            require(version==FIXED_COMPILERS[name], f"wrong compiler for {name}: expected {FIXED_COMPILERS[name]}, got {version}")
+        require(str(profile.get("target","")).startswith("x86_64-w64-mingw32"), f"wrong target for {name}")
+        for key in ("thread_model","crt","exception_model","mingw_w64_version","compiler_verbose"):
+            require(bool(profile.get(key)), f"missing {key} in toolchain {name}")
+        for filename,key in (("compiler-target","target"),("thread-model","thread_model"),("crt","crt"),("exception-model","exception_model")):
+            require((directory/f"{filename}.txt").read_text().strip()==profile[key],
+                    f"compiler profile mismatch: {name}/{filename}")
+        require(profile["crt"] in ("ucrt","msvcrt") and profile["exception_model"] in ("seh","sjlj","dwarf"),
+                f"unknown ABI profile for {name}")
+
+
 def check_payload(root, commit):
     require(HEX40.fullmatch(commit), "source commit must be a full lowercase Git SHA")
     for item in PAYLOAD:
@@ -135,6 +200,8 @@ def check_payload(root, commit):
     require(submodules and all(re.fullmatch(r"[ -][0-9a-f]{40}\s+\S+(?:\s+.*)?", line) for line in submodules), "invalid source-submodules provenance")
     require(any(re.match(r"[ -][0-9a-f]{40}\s+3rdparty/ccap(?:\s|$)", line) for line in submodules), "missing pinned ccap submodule provenance")
     require((root/"version.txt").read_text().strip()==VERSION, "archive version mismatch")
+    check_legal_payload(root,commit)
+    check_toolchains(root)
     for file in ("ege.h", "ege.zh_CN.h"):
         header=(root/"include"/file).read_text(encoding="utf-8-sig")
         values=[]
@@ -258,8 +325,10 @@ def stage_windows(root,dest):
     (dest/"lib").mkdir()
     for d in WINDOWS:
         if d!="mingw-w64-debian": shutil.copytree(root/"lib"/d,dest/"lib"/d)
-    for f in ("version.txt","source-commit.txt","source-submodules.txt",MANIFEST):
+    for f in ("version.txt","source-commit.txt","source-submodules.txt",MANIFEST,"LICENSE","THIRD_PARTY_NOTICES.md"):
         shutil.copy2(root/f,dest/f)
+    for d in ("licenses","source"):
+        shutil.copytree(root/d,dest/d)
     if (root/COMPONENTS).is_file(): shutil.copy2(root/COMPONENTS,dest/COMPONENTS)
 
 
@@ -279,7 +348,7 @@ def main():
         elif args.command=="verify":
             m=verify_tree(args.sdk_root); print(f"Verified SDK {VERSION} from core {m['source_commit']}")
         else: stage_windows(args.sdk_root,args.output)
-    except (ValueError,OSError,KeyError,struct.error,zipfile.BadZipFile,subprocess.CalledProcessError) as exc:
+    except (ValueError,OSError,KeyError,struct.error,zipfile.BadZipFile,tarfile.TarError,subprocess.CalledProcessError) as exc:
         parser.exit(1,f"SDK validation failed: {exc}\n")
 
 

@@ -18,10 +18,10 @@ if [[ -e "$DIR" || -e "$DIR.zip" || -e "$DIR.7z" || -e "$DIR.SHA256SUMS" ]]; the
     exit 1
 fi
 mkdir "$DIR"
-cp -R cmake include lib demo man doc .vscode "$DIR/"
-cp CMakeLists.txt README.md CHANGELOG.md version.txt source-commit.txt source-submodules.txt artifact-provenance.json egelogo.jpg "$DIR/"
+cp -R cmake include lib demo man doc .vscode licenses source "$DIR/"
+cp CMakeLists.txt README.md CHANGELOG.md version.txt source-commit.txt source-submodules.txt artifact-provenance.json LICENSE THIRD_PARTY_NOTICES.md egelogo.jpg "$DIR/"
 if [[ -f component-provenance.json ]]; then cp component-provenance.json "$DIR/"; fi
-cp README.md "$DIR/说明.txt"
+cp 说明.txt "$DIR/说明.txt"
 # Retain the SDK revision and installer pin, separately from imported core
 # component provenance. This is a candidate manifest, not publication approval.
 python3 - "$DIR" "$(git rev-parse HEAD)" <<'METADATA'

@@ -1,5 +1,31 @@
 # EGE 版本更新日志
 
+## EGE 26.12.0 发布候选（2026-12，尚未正式发布）
+
+### 原生平台与功能
+
+- Windows 保留 GDI/GDI+ 原生后端；macOS 新增 CoreGraphics/AppKit 原生后端（arm64、x86_64 universal，macOS 11+）。
+- Linux 新增 Cairo/Xlib 原生后端（x86_64），使用 X11 或 Wayland 会话中的 XWayland，不使用 Wine 或 Windows 交叉编译库。
+- macOS/Linux 原生图形、输入、窗口和相机能力持续补齐；使用 ccap 相机模块。Win32 专属 API 并非三平台通用；真实摄像头、具体桌面环境及较旧操作系统的覆盖以验收记录为准。
+- `sys_edit` 新增 `select` 和 `setborder`，单行模式回车不再响铃；`ege_roundrect` 增加图像指针参数。
+- 新增软件 3D Cube Runner 游戏及光污染可视化示例。
+
+### 稳定性修复
+
+- 修复窗口二次初始化残影、重新打开时窗口样式应用、退出后残留进程及系统键事件异常。
+- 修复窗口扩大后的闪烁、`resizewindow` 后空闲不重绘、X11 窗口管理器与关闭/重开生命周期问题。
+- 修正 `VECTOR3D::GetAngle` 钝角计算；整理线程、计时、队列及外部图像模块。
+- 修复原生 SDK 示例编译和 Windows 相机链接依赖；旧 Win32 GMP 分形示例改为显式选择、须兼容 GMP 工具链。
+
+### SDK 与兼容性
+
+- CMake `EGE::EGE` 目标根据目标平台选择实际原生库；提供可移植 ZIP/7z、独立消费者示例、完整静态库架构和来源校验、Windows 安装器候选。
+- Windows 预编译 MSVC 库为 x86/x64（Release/Debug），最低工具集/链接器 v142 14.29.30133（VS2019 16.11），推荐当前 VS2022/2026；64 位 MinGW 须使用经确认匹配的工具链。不能将不同发行版/GCC 版本视为可互换。
+- VS2010/旧 VS、Dev-C++、32 位 MinGW 仍可选择独立的 25.11 历史 SDK，不将旧二进制重新标为 26.12。Windows 安装器验证升级和安全卸载，仅处理支持且验证匹配的文件。
+- LGPL-2.1 与第三方许可证随包分发；源 commit、submodule、构建与文件 SHA-256 保存在 provenance 文件中。候选未经独立批准不等于正式发布。
+
+---
+
 ## EGE 25.11 版本改动（2025-11）
 
 ### 新增功能

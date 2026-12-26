@@ -23,3 +23,7 @@ version.txt -text
 source-commit.txt -text
 source-submodules.txt -text
 component-provenance.json -text
+LICENSE -text
+THIRD_PARTY_NOTICES.md -text
+licenses/** -text
+source/** -text

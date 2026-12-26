@@ -1,9 +1,13 @@
-EGE（Easy Graphics Engine）SDK
+EGE（Easy Graphics Engine）SDK — 26.12.0 发布候选
 
-26.12.0 发布候选：Windows GDI/GDI+、macOS CoreGraphics/AppKit 与 Linux Cairo/Xlib 原生支持。实际 SDK 版本请查看 version.txt 和 artifact-provenance.json；候选须完整验收后才发布。
-
-Windows：Visual Studio 2017+（x86/x64）、64 位 MinGW-w64，选择匹配的库。旧 VS2010/Dev-C++ 仅历史支持。
+Windows：VS2019 16.11（v142 14.29.30133+）/VS2022/VS2026 x86/x64；64 位 MinGW-w64 需匹配库的工具链和运行时。
 macOS：macOS 11+、AppleClang、arm64/x86_64 universal。
-Linux：x86_64、GCC/Clang、Cairo/X11/PkgConfig 开发依赖，X11/XWayland 窗口环境。
-在解压目录运行 cmake -S . -B build，然后 cmake --build build --target graph_5star。
-不使用 Wine 运行原生 macOS/Linux 版本。详见 README.md。
+Linux：x86_64、GCC/Clang、Cairo/X11、PkgConfig、X11/XWayland。
+
+直接在解压目录运行 cmake -S . -B build 后 cmake --build build --target graph_5star （MSVC 加 --config Release）。
+macOS/Linux 为原生程序，无需 Wine。旧 VS2010、VS2017、Dev-C++ 与 32 位 MinGW 使用独立 25.11 历史渠道，禁止将旧库改名或混装：
+https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0
+
+详见 README.md、doc/Installation-26.12.md、LICENSE 与第三方声明。
+实际来源查看 version.txt、source-commit.txt、artifact-provenance.json、sdk-build-info.json。
+候选须完整验收与单独批准后方可正式发布。

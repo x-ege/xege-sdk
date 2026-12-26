@@ -1,103 +1,27 @@
-### EGE 下载
+# EGE 版本公告
 
-#### 站内下载地址（在下方链接上右键点击选择"另存为"）
+## 26.12.0 发布候选（尚未正式发布）
 
-- [ege25.11（推荐，支持 VS2010-VS2026+ 以及 DevCpp、CodeBlocks 等，支持基于 MinGW-W64 的 macOS 以及 Debian/Ubuntu）](https://xege.org/download/ege25.11.7z)
-- [~~ege24.04~~（旧版本，如遇问题可回退）](https://xege.org/download/ege24.04_all.7z)
-- ~~[VC6.0 免安装包，内置 ege24.04，可直接使用](http://xege.org/download/vc6_ege24.04.7z)~~
+26.12 引入真正的 macOS 和 Linux 原生 SDK：Windows 保持 GDI/GDI+；macOS 使用 CoreGraphics/AppKit；Linux 使用 Cairo/Xlib，Wayland 桌面通过 XWayland 运行。新增、修复及兼容性变化见 [完整 CHANGELOG](../CHANGELOG.md)。
 
-#### 百度网盘下载
+- [安装与原生工具链指南](Installation-26.12.md)
+- [SDK 仓库的正式发布列表](https://github.com/x-ege/xege-sdk/releases)：只有单独审核并正式发布后才会出现对应 26.12 安装包；候选不等于正式版本。
+- Windows 安装器适用于支持的 x86/x64 MSVC（v142 14.29.30133+）及匹配的 x64 MinGW 工具链，不会用 26.12 替换不受支持的旧工具链。
+- macOS 11+（arm64/x86_64 universal）、Linux x86_64（X11/XWayland）的可移植 SDK 无须 Win32 MinGW 或 Wine。
+- CLion/VS Code 插件需要明确支持 26.12 原生模式；若插件仍使用旧版，直接按 CMake 文档操作。
+- LGPL-2.1 许可证和第三方声明随 SDK 分发，参见 [LICENSE](../LICENSE)。
 
-<https://pan.baidu.com/s/1qWxAgeK>
+## 独立历史下载及教学资料
 
-#### 其他下载
-
-- **[小熊猫 C++，内置 EGE 最新版可直接使用（初学者推荐使用）](https://royqh.net/redpandacpp/)**
-- [小龙 Dev-C++，内置 EGE 最新版，安装后即可直接使用（头文件名改为 egegraphics.h）](https://gitee.com/devcpp/devcpp/)
-
-#### 历史版本下载
-
-[EGE 历史版本下载](https://xege.org/download/)
-
----
-
-### 安装教程
-
-#### 网友教程
-
-- **[依稀的 EGE 安装与配置教程](https://blog.csdn.net/qq_39151563/article/details/100161986)（强烈推荐，更新中）**
-- **[小熊猫 C++ 中 EGE 使用教程（使用上面推荐的小熊猫 C++ 整合版用户看这个）](https://royqh.net/redpandacpp/docsy/docs/libraries/ege/)**
-- [小龙 Dev-C++ 中 EGE 使用说明（使用上面推荐的小龙 Dev-C++）](https://gitee.com/devcpp/devcpp/blob/master/manual/support-ege.html)
-- [徐司机的教程（2019 年以前版本的 Code::Blocks 用户看这个）](https://blog.csdn.net/qq_18994119/article/details/80890068)
-
-#### 官方教程
-
-- [EGE 的介绍、安装和使用](https://xege.org/beginner-lesson-1.html)
-- [使用 EGE 提供的 Visual Studio Code 插件进行跨平台配置（支持 Windows、Mac、Linux）](https://xege.org/ege-vscode.html)
+- [25.11.0 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0)：适合 VS2010/较早 VS、Dev-C++ 及旧工具链；保留原包，不和 26.12 混装。
+- [25.11.1 Windows 安装器](https://github.com/x-ege/ege-installer/releases/tag/v25.11.1)：其界面/SDK 版本为 25.11.0。
+- [历史站内下载](https://xege.org/download/)；[百度网盘](https://pan.baidu.com/s/1qWxAgeK)（版本以实物为准，26.12 候选未上传）。
+- [EGE 的介绍、安装和使用](https://xege.org/beginner-lesson-1.html)、[小熊猫 C++ EGE 教程](https://royqh.net/redpandacpp/docsy/docs/libraries/ege/) 属于历史参考，工具链要求请以对应版本为准。
+- [CLion 插件](https://github.com/x-ege/ege-clion-plugin)、[VS Code 插件](https://github.com/x-ege/ege-vscode-plugin)。
 
 ---
 
-#### 支持的开发环境
-
-EGE 支持以下 开发工具/编译器：
-
-| 编译器/IDE | 版本支持 | 备注 |
-|------------|----------|------|
-| [Visual Studio](https://visualstudio.microsoft.com/) | 2017 ~ 2026 | ✅ **推荐**，支持 C++17 全部特性 </br> 强烈建议使用最新版本 (2026) |
-| [CLion](https://www.jetbrains.com/clion/) | 支持 | ✅ **推荐** 可配合 [XEGE 插件](#ide-插件) 迅速上手 |
-| [VS Code](https://code.visualstudio.com/) | 支持 | ✅ **推荐** 可配合 [EGE 插件](#ide-插件) 迅速上手 |
-| [小熊猫 C++](http://royqh.net/redpandacpp/) | 支持 | ✅ **推荐** 已内置 EGE, 下载即可用 |
-| [Code::Blocks](https://www.codeblocks.org/) | 支持 | 已测试版本: 25.03 (最新) |
-| MinGW / MinGW-w64 | 支持 | ✅ 支持, SDK 发布时会基于最新版本进行测试 |
-| 老版本 Visual Studio | 2010 ~ 2015 | ⚠️ 支持，但不推荐（不支持 C++17） |
-| [Visual C++ 6.0](http://xege.org/download/vc6_ege24.04.7z) | aka vc6.0 | ⚠️ 停留支持 24.04 版本 |
-| [Dev-C++](https://sourceforge.net/projects/orwelldevcpp/) | 支持 | ⚠️ 十年未更新, 不那么推荐 </br> 已测试版本: 5.11 (最新) |
-| Eclipse for C/C++、 C-Free 等 | 支持 | ⚠️ 需自行配置 |
-
-#### IDE 插件
-
-EGE 提供官方 IDE 插件，让项目配置更加简单：
-
-| IDE | 插件 | 安装方式 | 功能 |
-|-----|------|---------|------|
-| **[CLion](https://www.jetbrains.com/clion/)** | [XEGE Creator](https://plugins.jetbrains.com/plugin/28785-xege-creator) | `Settings → Plugins → Marketplace` </br> 搜索 "XEGE Creator" | 一键创建项目 </br> CMake 自动配置 </br>多平台支持 |
-| **[VS Code](https://code.visualstudio.com/)** | [EGE VSCode 插件](https://marketplace.visualstudio.com/items?itemName=wysaid.ege) | 扩展面板搜索 "ege" | 一键创建项目</br>单文件编译运行</br>跨平台支持 |
-
-##### CLion 插件使用
-
-1. 安装插件后，点击 `File → New → Project...`
-2. 在左侧项目类型列表中选择 **EGE**
-3. 配置项目名称和位置，选择是否使用源码模式
-4. 点击 `Create` 即可生成可运行的 EGE 项目
-
-##### VS Code 插件使用
-
-1. 安装插件后，打开命令面板（`Ctrl+Shift+P`）
-2. 输入 `EGE:` 查看可用命令：
-   - `EGE: 在当前工作区设置 ege 项目` - 使用预编译库创建项目
-   - `EGE: 在当前工作区设置带有 EGE 源代码的 ege 项目` - 使用源码创建项目
-   - `EGE: 构建并运行当前文件` - 快速编译运行单个 cpp 文件
-3. 插件支持 Windows、macOS（需 mingw-w64 + wine）和 Linux
-
-> 更多详情请访问插件主页：[CLion 插件](https://github.com/x-ege/ege-clion-plugin) | [VS Code 插件](https://github.com/x-ege/ege-vscode-plugin)
-
----
-
-### IDE 下载
-
-#### Visual Studio 下载
-
-<https://visualstudio.microsoft.com/zh-hans/downloads/>
-
-#### DevCpp
-
-- [小熊猫 C++](https://sourceforge.net/projects/redpanda-cpp/)
-- DevCpp 5.11 - 官方下载：<https://sourceforge.net/projects/orwelldevcpp/>
-- DevCpp 5.11 - xege.org 镜像下载：<http://xege.org/download/Dev-Cpp_5.11_TDM-GCC_4.9.2_Setup.exe>
-
----
-
-### 25.11 新版发布
+### 25.11 历史发布公告（仅供参考，不代表 26.12 当前兼容矩阵）
 
 #### 新增功能
 

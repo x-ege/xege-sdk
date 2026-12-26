@@ -22,6 +22,13 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build --target demos --parallel
+          # Current runner's exact profile must not select another ABI archive.
+          for variant in clion redpanda codeblocks; do
+            if cmake -S tests/consumer -B "build/reject-$variant" -G Ninja -DCMAKE_BUILD_TYPE=Release -DEGE_MINGW_VARIANT="$variant" > "build/reject-$variant.log" 2>&1; then
+              echo "Mismatched ABI unexpectedly accepted: $variant"; exit 1
+            fi
+            grep -F "XEGE MinGW profile mismatch" "build/reject-$variant.log"
+          done
           cmake -S tests/consumer -B build/consumer -G Ninja -DCMAKE_BUILD_TYPE=Release
           cmake --build build/consumer
           ctest --test-dir build/consumer --output-on-failure

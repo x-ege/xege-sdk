@@ -29,7 +29,7 @@ jobs:
         id: msys2
         with:
           msystem: MINGW64
-          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-ninja
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-ninja mingw-w64-x86_64-cmake
       - name: Build pinned source and run native GUI compatibility checks
         shell: pwsh
         run: |
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-ecosystem-targeted-repair-4ea909f
+          name: windows-ecosystem-targeted-repair-v2-4ea909f
           path: qa-evidence/
           if-no-files-found: error
           retention-days: 30

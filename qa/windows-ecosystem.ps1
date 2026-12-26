@@ -136,15 +136,23 @@ try {
     # Use the actual proposed tutorial project entry point, not a substitute
     # makefile or direct compiler. All 18 samples must build in both toolchains.
     $cmakeLog=Join-Path $out 'tutorial-CMake-build.log'
+    $oldPath=$env:Path
+    try {
     $mingwBuild=Join-Path $work 'tutorial-cmake-mingw'
     $msvcBuild=Join-Path $work 'tutorial-cmake-msvc'
     $gccForward=$gpp.Replace('\','/')
     $sdkForward=$sdk.Replace('\','/')
     $ninja=(Join-Path (Split-Path -Parent $gpp) 'ninja.exe').Replace('\','/')
-    & cmake -S $src -B $mingwBuild -G Ninja "-DCMAKE_MAKE_PROGRAM=$ninja" "-DCMAKE_CXX_COMPILER=$gccForward" "-DEGE_SDK_ROOT=$sdkForward" -DCMAKE_BUILD_TYPE=Release 2>&1 | Out-File -Append $cmakeLog
+    # Use the actual MSYS2-native toolchain path, as the SDK's green MinGW
+    # workflow does. Without DLL/toolchain path the ABI probe can fail.
+    $mingwCmake=Join-Path (Split-Path -Parent $gpp) 'cmake.exe'
+    if(!(Test-Path $mingwCmake)){throw 'Native MSYS2 CMake missing'}
+    $env:Path=(Split-Path -Parent $gpp)+';'+$oldPath
+    & $mingwCmake -S $src -B $mingwBuild -G Ninja "-DCMAKE_MAKE_PROGRAM=$ninja" "-DCMAKE_CXX_COMPILER=$gccForward" "-DEGE_SDK_ROOT=$sdkForward" -DCMAKE_BUILD_TYPE=Release 2>&1 | Out-File -Append $cmakeLog
     if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MinGW configure failed'}
-    & cmake --build $mingwBuild --parallel 4 2>&1 | Out-File -Append $cmakeLog
+    & $mingwCmake --build $mingwBuild --parallel 4 2>&1 | Out-File -Append $cmakeLog
     if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MinGW build failed'}
+    $env:Path=$oldPath
     & cmake -S $src -B $msvcBuild -A x64 "-DEGE_SDK_ROOT=$sdkForward" 2>&1 | Out-File -Append $cmakeLog
     if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MSVC configure failed'}
     & cmake --build $msvcBuild --config Release --parallel 4 2>&1 | Out-File -Append $cmakeLog
@@ -158,6 +166,15 @@ try {
       }
     }
     Write-Host "PASS actual tutorial CMake MinGW and MSVC all 18/18 executables, resource SHA256 match"
+    } catch {
+      foreach($d in @($mingwBuild,$msvcBuild)){
+       $conf=Join-Path $d 'CMakeFiles\CMakeConfigureLog.yaml'
+       if(Test-Path $conf){Copy-Item $conf (Join-Path $out ("tutorial-"+(Split-Path $d -Leaf)+"-configure.yaml"))}
+      }
+      $results.Add([pscustomobject]@{name='tutorial-CMake';repo="$($repo.owner)/$($repo.name)";sourceCommit=$repo.sha;status='FAIL';build=$false;reason=$_.Exception.Message})
+      Write-Warning $_.Exception.Message
+      continue
+    } finally {$env:Path=$oldPath}
   }
   foreach($case in $repo.cases) {
    $name=$case.name

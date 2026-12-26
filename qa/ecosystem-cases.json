@@ -1,22 +1,5 @@
 [
   {
-    "name": "Minecraft-Redstone-Simulator",
-    "owner": "wysaid",
-    "sha": "65341d1268704f45d67dd57fe3b9dd3b2731c530",
-    "patterns": [
-      "/Minecraft Redstone Simulator 1.1.cpp.c"
-    ],
-    "cases": [
-      {
-        "name": "Redstone",
-        "sources": [
-          "Minecraft Redstone Simulator 1.1.cpp.c"
-        ],
-        "interaction": "redstone"
-      }
-    ]
-  },
-  {
     "name": "ege-samples",
     "owner": "x-ege",
     "sha": "9f614643d625e48ee45ff1fd6b20e136e873dc24",

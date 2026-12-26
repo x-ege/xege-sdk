@@ -82,6 +82,13 @@ if(WIN32)
         if(NOT EGE_MINGW_VARIANT MATCHES "^(mingw64|redpanda|clion|codeblocks|mingw-w64-debian)$")
             message(FATAL_ERROR "Unsupported EGE_MINGW_VARIANT: ${EGE_MINGW_VARIANT}")
         endif()
+        # Cross-compiled Windows libraries are only verified using the explicit
+        # Linux/MinGW toolchain; macOS host and target are normally native.
+        if(CMAKE_CROSSCOMPILING AND CMAKE_HOST_APPLE)
+            message(FATAL_ERROR "macOS-hosted Windows MinGW prebuilt lane is retired; use native AppleClang or an independently built Windows SDK.")
+        elseif(CMAKE_CROSSCOMPILING AND CMAKE_HOST_SYSTEM_NAME STREQUAL "Linux" AND NOT EGE_MINGW_VARIANT STREQUAL "mingw-w64-debian")
+            message(FATAL_ERROR "Linux-to-Windows cross-build requires explicit matching mingw-w64-debian variant.")
+        endif()
         # Verify the actual compiler profile before selecting a prebuilt C++
         # archive. A similar IDE name or GCC major is not an ABI assertion.
         set(_ege_profile_dir "${_ege_sdk_dir}/lib/${EGE_MINGW_VARIANT}")

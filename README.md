@@ -118,7 +118,7 @@ xege-sdk/
 
 ### 26.12.0 候选（尚未正式发布）
 
-此候选已导入核心 380a99f21b0826e8873639934538a39a90002f73 的固定产物，实际头文件和 `version.txt` 均为 26.12.0。由于 GitHub 托管 macOS 构建排队，采用同源 GitHub Actions 14 个 Windows/Linux 组件和本地重新构建的 universal macOS 库组装的候选 ZIP，不是官方 CI 合并产物。详见 `component-provenance.json` 和 `artifact-provenance.json`；三平台完整验收和用户确认之前并非正式发布。
+此候选导入已合入核心主干 a65315017ea7b5794a4634aef0583992356042e7 的完整 GitHub Actions [构建产物](https://github.com/x-ege/xege/actions/runs/52019884942/artifacts/17940886097)，包括托管构建的 Windows、macOS universal 和 Linux 原生库。原始候选 ZIP 版本标记为 26.12-dev-a653150，SDK 头文件和规范版本为 26.12.0。详见 `artifact-provenance.json` 中的原始归档 SHA-256、版本标记、源 SHA 和候选专用标志；三平台验收与正式发布授权之前并非正式发布。
 
 更多 26.12 变更见 [CHANGELOG](CHANGELOG.md) 与 [安装和工具链指南](doc/Installation-26.12.md)。
 
@@ -156,6 +156,8 @@ EGE 核心仓库的 [GNU LGPL-2.1](LICENSE) 原始许可证与第三方组件的
 ./update-libs.sh --archive /path/to/ege-26.12.0.zip --sha256 <64位SHA256> --source-commit <40位core-commit>
 python3 scripts/sdk_artifacts.py verify
 ```
+
+主干自动推送构建生成的 `<version>-dev-<7位SHA>` 仅在明确使用 `--allow-dev-candidate` 时接受，且必须与给定完整源 SHA 前缀和头文件版本一致；仅规范化 SDK 的版本文本、对应源码包文件名，源码包与各库字节保持完全不变，原始 ZIP 摘要和标记仍保留。正式发布需从正式标签的独立构建产物重新导入验证，不使用此选项。
 
 导入会检查 archive hash、源 SHA、头文件版本及所有指定平台库的对象格式／架构，保存 `artifact-provenance.json` 与源 commit/submodule 文件。只在验证通过后替换 SDK payload；本地修改未提交则拒绝覆盖。提交审核好的 payload 后，在干净工作树运行 `./release.sh` 产出本地 ZIP、可选 7z 和 SHA256SUMS。Windows 安装器通过固定 commit 的 `./build-installer.sh` 或 GitHub Actions 手动构建，只打包 Windows 库并生成候选 artifact；不会自动创建 GitHub Release。安装器实际支持矩阵需单独验收。
 

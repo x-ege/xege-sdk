@@ -31,3 +31,9 @@ if(APPLE OR (CMAKE_SYSTEM_NAME STREQUAL "Linux"))
         set_tests_properties(sdk-${contract}-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
     endforeach()
 endif()
+
+# Exact core test covers explicit seed's standard MT19937 state boundaries.
+add_executable(sdk_random_sequence_contract random_sequence_contract_test.cpp)
+target_link_libraries(sdk_random_sequence_contract PRIVATE EGE::EGE)
+add_test(NAME sdk-random-sequence-contract COMMAND sdk_random_sequence_contract)
+set_tests_properties(sdk-random-sequence-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")

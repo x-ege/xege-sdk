@@ -158,7 +158,7 @@ try {
     }
 
     # Legal redistribution material must match the verified SDK byte-for-byte.
-    foreach ($name in @("LICENSE","THIRD_PARTY_NOTICES.md","source-commit.txt","source-submodules.txt")) {
+    foreach ($name in @("version.txt","LICENSE","THIRD_PARTY_NOTICES.md","source-commit.txt","source-submodules.txt")) {
         Assert-SameFile (Join-Path $sdk $name) (Join-Path $libs $name)
     }
     foreach ($dir in @("licenses","source")) {
@@ -210,6 +210,14 @@ WScript.Quit((kind === 'legacy' ? !result : result) ? 0 : 1);
         New-Item -ItemType Directory -Path "$target\include","$target\lib" -Force | Out-Null
         if ($kind -eq "vs") {
             New-Item -ItemType Directory -Path "$target\lib\x86","$target\lib\amd64" | Out-Null
+        }
+        if ($kind -eq 'mingw') {
+            $targetTriple=(Get-Content "$libs\lib\mingw64\compiler-target.txt" -Raw).Trim()
+            $version=(Get-Content "$libs\lib\mingw64\compiler-version.txt" -Raw).Trim()
+            if ((& $MingwGpp -dumpmachine).Trim() -ne $targetTriple -or (& $MingwGpp -dumpfullversion).Trim() -ne $version) { throw 'Host consumer compiler does not match SDK payload' }
+            $gccRoot="$target\lib\gcc\$targetTriple\$version"
+            New-Item -ItemType Directory -Path $gccRoot -Force | Out-Null
+            Copy-Item -LiteralPath (& $MingwGpp -print-libgcc-file-name).Trim() -Destination "$gccRoot\libgcc.a"
         }
         & $cscript //nologo $runnerScript $target $libs $kind
         if ($LASTEXITCODE -ne 0) { throw "Packaged installer.js copy contract failed: $kind" }

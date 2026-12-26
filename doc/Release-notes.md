@@ -9,6 +9,7 @@
 - Windows 安装器适用于支持的 x86/x64 MSVC（v142 14.29.30133+）及匹配的 x64 MinGW 工具链，不会用 26.12 替换不受支持的旧工具链。
 - macOS 11+（arm64/x86_64 universal）、Linux x86_64（X11/XWayland）的可移植 SDK 无须 Win32 MinGW 或 Wine。
 - CLion/VS Code 插件需要明确支持 26.12 原生模式；若插件仍使用旧版，直接按 CMake 文档操作。
+- 修复 Windows 窗口关闭后重初始化的死锁；安装器的显示版本覆盖不改变实际 SDK 库与对应源码。
 - 修复原生宽字符格式化输出，并优化 CPU 描边和多边形填充；不改变既有公开 API。
 - [历史文档索引](Historical-docs.md) 区分旧 Windows 教学材料与当前原生安装路径。
 - LGPL-2.1 许可证和第三方声明随 SDK 分发，参见 [LICENSE](../LICENSE)。

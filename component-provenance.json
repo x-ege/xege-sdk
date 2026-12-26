@@ -1,441 +1,441 @@
 {
   "version": "26.12.0",
   "candidate_only": true,
-  "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+  "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
   "assembly": "local fallback, not GitHub merged artifact",
   "components": [
     {
+      "path": "lib/vs2022/x64/graphics.lib",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912880717,
+      "artifact_zip_sha256": "8abc84a3001ec1f3ae5e9b8a767e7e31d14f9d93472df07c338930843f12f3ce",
+      "file_sha256": "71dcab29abd10611c1a477e9e9a0d5392f9e3385a0d000056a63329df5582026"
+    },
+    {
       "path": "lib/vs2019/x86/graphics.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911695462,
-      "artifact_zip_sha256": "0f21e42bf1986df21e6b6ba17dca41fe4572af074f367cb730c268246dcbd64a",
-      "file_sha256": "87442c181408e236c21ec0d68d6ab41915361e67a4525e9f63cc0217d83cadff"
+      "run_id": 51948884353,
+      "artifact_id": 17912801556,
+      "artifact_zip_sha256": "6d3d098347315c25b4e8d1711b5290df865bf7c66739a8f3a6b83ed8a813012a",
+      "file_sha256": "121c8f92af2a059c3ea2b2eb08bf1bd8a8e53bd42678ac246eb75ac47dd604a0"
     },
     {
-      "path": "lib/vs2022/x86/graphicsd.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "path": "lib/clion/thread-model.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911690517,
-      "artifact_zip_sha256": "11d651595ee5a67916307eb3dd0e20d480f0105635b79e7c622c151f650c94e9",
-      "file_sha256": "179918a2984432975aaab85d768da781a31c8bb08235bcbee175a9f4cf25123d"
-    },
-    {
-      "path": "lib/codeblocks/toolchain.json",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911475643,
-      "artifact_zip_sha256": "5af19ac9a7155c7d0d41d76bc373b6167ba0798ad976e7bd517594cb7b2b7caf",
-      "file_sha256": "aa30f7590e9cb73a5551317f39ea02f5ec134a86c7d7bcc1e36f5b0f14b819b8"
-    },
-    {
-      "path": "lib/codeblocks/compiler-version.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911475643,
-      "artifact_zip_sha256": "5af19ac9a7155c7d0d41d76bc373b6167ba0798ad976e7bd517594cb7b2b7caf",
-      "file_sha256": "c7b767d998fd06d85c45b5daaec2f2423bb49b7e8df8b17f2ceb599b0c15bcf5"
-    },
-    {
-      "path": "lib/codeblocks/exception-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911475643,
-      "artifact_zip_sha256": "5af19ac9a7155c7d0d41d76bc373b6167ba0798ad976e7bd517594cb7b2b7caf",
-      "file_sha256": "a9c553e7df95a1d2b399f27865461c78282944add508e2655e7948f49c409a44"
-    },
-    {
-      "path": "lib/codeblocks/crt.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911475643,
-      "artifact_zip_sha256": "5af19ac9a7155c7d0d41d76bc373b6167ba0798ad976e7bd517594cb7b2b7caf",
-      "file_sha256": "11bdbb557fd21f43b76e03172f8e00950a0702a2cae35c5ecc7c6b6d90de65d1"
-    },
-    {
-      "path": "lib/codeblocks/compiler-target.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911475643,
-      "artifact_zip_sha256": "5af19ac9a7155c7d0d41d76bc373b6167ba0798ad976e7bd517594cb7b2b7caf",
-      "file_sha256": "5a93bd82f1f12e8b275a5cb5df82e8bac02d52c05d53b534913d0bc49ac46b9b"
-    },
-    {
-      "path": "lib/codeblocks/thread-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911475643,
-      "artifact_zip_sha256": "5af19ac9a7155c7d0d41d76bc373b6167ba0798ad976e7bd517594cb7b2b7caf",
+      "run_id": 51948884353,
+      "artifact_id": 17912766687,
+      "artifact_zip_sha256": "6a57ff8d9ad0af6e48e4604637cbcce325e0a76878143dfb814b9258f673641a",
       "file_sha256": "84f8fd7a52973f3b307972af7dca7f66c98743c78f556f5f234b13e7a867c35d"
     },
     {
-      "path": "lib/codeblocks/libgraphics.a",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "path": "lib/clion/compiler-target.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911475643,
-      "artifact_zip_sha256": "5af19ac9a7155c7d0d41d76bc373b6167ba0798ad976e7bd517594cb7b2b7caf",
-      "file_sha256": "a9fb5600aa7e716da71a608131fe5d6dc67a9d281155219419aaf4182cc7ed5b"
-    },
-    {
-      "path": "lib/vs2022/x64/graphicsd.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911267305,
-      "artifact_zip_sha256": "3740e71a5f4698eabe264ad02ec5717024e435da0094da4b6a441a5b263021a2",
-      "file_sha256": "f19bed1fea897d2fe756b5edf91e508c98e08e66893d5f4b5f4bae3b69ac5199"
-    },
-    {
-      "path": "lib/vs2019/x86/graphicsd.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911237217,
-      "artifact_zip_sha256": "86c7710f0cc8a09b4a6c1aae5629b3e8d08dcca755b71d84da6efa821ffcacc4",
-      "file_sha256": "0b97ddc61cc1d936366ce37ce9427d41bee58c6da2c93a6d6eb0624d116f0d9d"
-    },
-    {
-      "path": "lib/vs2022/x86/graphics.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911143155,
-      "artifact_zip_sha256": "9d6e17110ee2358d27e5e76eafe7754c1bfb124bfb6af62e8991bd73f36ef7e8",
-      "file_sha256": "ed91974945a9494b6f8f18b973504c68b79c7e516a5bfcb60b4a2da7be1b1841"
-    },
-    {
-      "path": "lib/mingw64/toolchain.json",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911063600,
-      "artifact_zip_sha256": "1f71a8dcb1f665f5352591e8389c0b9f5432a6f5a584ee56d2d59887ba61ea80",
-      "file_sha256": "bece27ba6f1daca438f8e5860e108b4de1dfd3b8b98a5015b1c1dd71a522532c"
-    },
-    {
-      "path": "lib/mingw64/compiler-version.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911063600,
-      "artifact_zip_sha256": "1f71a8dcb1f665f5352591e8389c0b9f5432a6f5a584ee56d2d59887ba61ea80",
-      "file_sha256": "ad58dcd42c81701f4b0d3ad5d4f6f92ace820ce21e7192e274bba054bca9c0e9"
-    },
-    {
-      "path": "lib/mingw64/exception-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911063600,
-      "artifact_zip_sha256": "1f71a8dcb1f665f5352591e8389c0b9f5432a6f5a584ee56d2d59887ba61ea80",
-      "file_sha256": "a9c553e7df95a1d2b399f27865461c78282944add508e2655e7948f49c409a44"
-    },
-    {
-      "path": "lib/mingw64/crt.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911063600,
-      "artifact_zip_sha256": "1f71a8dcb1f665f5352591e8389c0b9f5432a6f5a584ee56d2d59887ba61ea80",
-      "file_sha256": "11bdbb557fd21f43b76e03172f8e00950a0702a2cae35c5ecc7c6b6d90de65d1"
-    },
-    {
-      "path": "lib/mingw64/compiler-target.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911063600,
-      "artifact_zip_sha256": "1f71a8dcb1f665f5352591e8389c0b9f5432a6f5a584ee56d2d59887ba61ea80",
+      "run_id": 51948884353,
+      "artifact_id": 17912766687,
+      "artifact_zip_sha256": "6a57ff8d9ad0af6e48e4604637cbcce325e0a76878143dfb814b9258f673641a",
       "file_sha256": "5a93bd82f1f12e8b275a5cb5df82e8bac02d52c05d53b534913d0bc49ac46b9b"
-    },
-    {
-      "path": "lib/mingw64/thread-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911063600,
-      "artifact_zip_sha256": "1f71a8dcb1f665f5352591e8389c0b9f5432a6f5a584ee56d2d59887ba61ea80",
-      "file_sha256": "84f8fd7a52973f3b307972af7dca7f66c98743c78f556f5f234b13e7a867c35d"
-    },
-    {
-      "path": "lib/mingw64/libgraphics.a",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911063600,
-      "artifact_zip_sha256": "1f71a8dcb1f665f5352591e8389c0b9f5432a6f5a584ee56d2d59887ba61ea80",
-      "file_sha256": "cea2842070575276061dc309464dc30039e5a4a7774a796c9016f23c6debedaa"
-    },
-    {
-      "path": "lib/linux/x86_64/libgraphics.a",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17911028834,
-      "artifact_zip_sha256": "34a2227e25ed2ed531207c1eb0549497b6bc39c117c8a99ec9ddab87a5aa94d8",
-      "file_sha256": "8a37d637cb81ba3e3df2091d9f21359b6ce2a9e0996b217b3a3ebb9bd8065981"
-    },
-    {
-      "path": "lib/redpanda/toolchain.json",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910897131,
-      "artifact_zip_sha256": "a67a19a869d2bc85d9f59ca23685943a1c1ebb19b0533cffb36fa02f09c96545",
-      "file_sha256": "e561a77363de76e9b3496428d7aab2939e46a8e44eef20fe0d51378444fe4825"
-    },
-    {
-      "path": "lib/redpanda/compiler-version.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910897131,
-      "artifact_zip_sha256": "a67a19a869d2bc85d9f59ca23685943a1c1ebb19b0533cffb36fa02f09c96545",
-      "file_sha256": "ea80b861e4dd7662b796398e65ccd05f50c5098ae3600d9f45a6a2602591e3ae"
-    },
-    {
-      "path": "lib/redpanda/exception-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910897131,
-      "artifact_zip_sha256": "a67a19a869d2bc85d9f59ca23685943a1c1ebb19b0533cffb36fa02f09c96545",
-      "file_sha256": "a9c553e7df95a1d2b399f27865461c78282944add508e2655e7948f49c409a44"
-    },
-    {
-      "path": "lib/redpanda/crt.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910897131,
-      "artifact_zip_sha256": "a67a19a869d2bc85d9f59ca23685943a1c1ebb19b0533cffb36fa02f09c96545",
-      "file_sha256": "11bdbb557fd21f43b76e03172f8e00950a0702a2cae35c5ecc7c6b6d90de65d1"
-    },
-    {
-      "path": "lib/redpanda/compiler-target.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910897131,
-      "artifact_zip_sha256": "a67a19a869d2bc85d9f59ca23685943a1c1ebb19b0533cffb36fa02f09c96545",
-      "file_sha256": "5a93bd82f1f12e8b275a5cb5df82e8bac02d52c05d53b534913d0bc49ac46b9b"
-    },
-    {
-      "path": "lib/redpanda/thread-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910897131,
-      "artifact_zip_sha256": "a67a19a869d2bc85d9f59ca23685943a1c1ebb19b0533cffb36fa02f09c96545",
-      "file_sha256": "84f8fd7a52973f3b307972af7dca7f66c98743c78f556f5f234b13e7a867c35d"
-    },
-    {
-      "path": "lib/redpanda/libgraphics.a",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910897131,
-      "artifact_zip_sha256": "a67a19a869d2bc85d9f59ca23685943a1c1ebb19b0533cffb36fa02f09c96545",
-      "file_sha256": "cef8fbe2391fc253051c5319a1a2e313a282915553bd201e5a45b98b403ea01b"
     },
     {
       "path": "lib/clion/toolchain.json",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910793054,
-      "artifact_zip_sha256": "98209c67895cedadbaa590f55f210fddaa3f0ac76212ab212a9102cd935d634b",
+      "run_id": 51948884353,
+      "artifact_id": 17912766687,
+      "artifact_zip_sha256": "6a57ff8d9ad0af6e48e4604637cbcce325e0a76878143dfb814b9258f673641a",
       "file_sha256": "d76a62fef9c3eabdc8ecf73143a01be89fe42777c481c14ed953fb659337ee3e"
     },
     {
-      "path": "lib/clion/compiler-version.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "path": "lib/clion/libgraphics.a",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910793054,
-      "artifact_zip_sha256": "98209c67895cedadbaa590f55f210fddaa3f0ac76212ab212a9102cd935d634b",
+      "run_id": 51948884353,
+      "artifact_id": 17912766687,
+      "artifact_zip_sha256": "6a57ff8d9ad0af6e48e4604637cbcce325e0a76878143dfb814b9258f673641a",
+      "file_sha256": "46aec0b916a8a29a169c3db3a2bd080093166c480899781e89f90d1fef7020b3"
+    },
+    {
+      "path": "lib/clion/crt.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912766687,
+      "artifact_zip_sha256": "6a57ff8d9ad0af6e48e4604637cbcce325e0a76878143dfb814b9258f673641a",
+      "file_sha256": "11bdbb557fd21f43b76e03172f8e00950a0702a2cae35c5ecc7c6b6d90de65d1"
+    },
+    {
+      "path": "lib/clion/compiler-version.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912766687,
+      "artifact_zip_sha256": "6a57ff8d9ad0af6e48e4604637cbcce325e0a76878143dfb814b9258f673641a",
       "file_sha256": "90e2c28d8a04924f85940917e2e6a1aa8143e4215bb0ea02f164fe83be6e0cb3"
     },
     {
       "path": "lib/clion/exception-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910793054,
-      "artifact_zip_sha256": "98209c67895cedadbaa590f55f210fddaa3f0ac76212ab212a9102cd935d634b",
+      "run_id": 51948884353,
+      "artifact_id": 17912766687,
+      "artifact_zip_sha256": "6a57ff8d9ad0af6e48e4604637cbcce325e0a76878143dfb814b9258f673641a",
       "file_sha256": "a9c553e7df95a1d2b399f27865461c78282944add508e2655e7948f49c409a44"
     },
     {
-      "path": "lib/clion/crt.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "path": "lib/vs2022/x86/graphicsd.lib",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910793054,
-      "artifact_zip_sha256": "98209c67895cedadbaa590f55f210fddaa3f0ac76212ab212a9102cd935d634b",
-      "file_sha256": "11bdbb557fd21f43b76e03172f8e00950a0702a2cae35c5ecc7c6b6d90de65d1"
+      "run_id": 51948884353,
+      "artifact_id": 17912746787,
+      "artifact_zip_sha256": "e016f2d42770e1f7cd803ccf940ada911a33c24b1e7c4e437a29b2c537c2e6c1",
+      "file_sha256": "ad9e8e52be879cc9fcdc339772141c7c24e78aa1715561da5f67a62ee13fc893"
     },
     {
-      "path": "lib/clion/compiler-target.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "path": "lib/vs2022/x86/graphics.lib",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910793054,
-      "artifact_zip_sha256": "98209c67895cedadbaa590f55f210fddaa3f0ac76212ab212a9102cd935d634b",
-      "file_sha256": "5a93bd82f1f12e8b275a5cb5df82e8bac02d52c05d53b534913d0bc49ac46b9b"
+      "run_id": 51948884353,
+      "artifact_id": 17912716859,
+      "artifact_zip_sha256": "cd722f14fafd378d58ba3ea41cd300e1a6e102dabd378238970f45f2ffbf8e5b",
+      "file_sha256": "7095d3254d386f9e61ad3ead05e41d0d51cee70bd7bf5875641a0a610d1ad754"
     },
     {
-      "path": "lib/clion/thread-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "path": "lib/vs2019/x64/graphicsd.lib",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910793054,
-      "artifact_zip_sha256": "98209c67895cedadbaa590f55f210fddaa3f0ac76212ab212a9102cd935d634b",
+      "run_id": 51948884353,
+      "artifact_id": 17912656994,
+      "artifact_zip_sha256": "cc56a34180d57eb993c709da7ab74fb7ae0f34f1e14e279067cbc486cdb85699",
+      "file_sha256": "879c7a28ed1724dd385c8ac7cbaa490768e18b379f9e33d79de852b9b588a3ec"
+    },
+    {
+      "path": "lib/codeblocks/thread-model.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912626030,
+      "artifact_zip_sha256": "22178904f98d65ea3f64e1fc8ef81783304962d0745c92a38fb7a06affa4d65e",
       "file_sha256": "84f8fd7a52973f3b307972af7dca7f66c98743c78f556f5f234b13e7a867c35d"
     },
     {
-      "path": "lib/clion/libgraphics.a",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "path": "lib/codeblocks/compiler-target.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910793054,
-      "artifact_zip_sha256": "98209c67895cedadbaa590f55f210fddaa3f0ac76212ab212a9102cd935d634b",
-      "file_sha256": "422febbe5d5d4ba6fb98708c18586cf4108b83f217c76bbace9d2c44abb22f25"
+      "run_id": 51948884353,
+      "artifact_id": 17912626030,
+      "artifact_zip_sha256": "22178904f98d65ea3f64e1fc8ef81783304962d0745c92a38fb7a06affa4d65e",
+      "file_sha256": "5a93bd82f1f12e8b275a5cb5df82e8bac02d52c05d53b534913d0bc49ac46b9b"
+    },
+    {
+      "path": "lib/codeblocks/toolchain.json",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912626030,
+      "artifact_zip_sha256": "22178904f98d65ea3f64e1fc8ef81783304962d0745c92a38fb7a06affa4d65e",
+      "file_sha256": "aa30f7590e9cb73a5551317f39ea02f5ec134a86c7d7bcc1e36f5b0f14b819b8"
+    },
+    {
+      "path": "lib/codeblocks/libgraphics.a",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912626030,
+      "artifact_zip_sha256": "22178904f98d65ea3f64e1fc8ef81783304962d0745c92a38fb7a06affa4d65e",
+      "file_sha256": "40307794bf82810ad6741a0c22016f0b0b13e05c8913137148f27afa0f3bb0bc"
+    },
+    {
+      "path": "lib/codeblocks/crt.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912626030,
+      "artifact_zip_sha256": "22178904f98d65ea3f64e1fc8ef81783304962d0745c92a38fb7a06affa4d65e",
+      "file_sha256": "11bdbb557fd21f43b76e03172f8e00950a0702a2cae35c5ecc7c6b6d90de65d1"
+    },
+    {
+      "path": "lib/codeblocks/compiler-version.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912626030,
+      "artifact_zip_sha256": "22178904f98d65ea3f64e1fc8ef81783304962d0745c92a38fb7a06affa4d65e",
+      "file_sha256": "c7b767d998fd06d85c45b5daaec2f2423bb49b7e8df8b17f2ceb599b0c15bcf5"
+    },
+    {
+      "path": "lib/codeblocks/exception-model.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912626030,
+      "artifact_zip_sha256": "22178904f98d65ea3f64e1fc8ef81783304962d0745c92a38fb7a06affa4d65e",
+      "file_sha256": "a9c553e7df95a1d2b399f27865461c78282944add508e2655e7948f49c409a44"
+    },
+    {
+      "path": "lib/mingw64/thread-model.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912387280,
+      "artifact_zip_sha256": "cbadfef942a757bcb88c15fdddd553e126ae435fb3065190d728a51a15b465d2",
+      "file_sha256": "84f8fd7a52973f3b307972af7dca7f66c98743c78f556f5f234b13e7a867c35d"
+    },
+    {
+      "path": "lib/mingw64/compiler-target.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912387280,
+      "artifact_zip_sha256": "cbadfef942a757bcb88c15fdddd553e126ae435fb3065190d728a51a15b465d2",
+      "file_sha256": "5a93bd82f1f12e8b275a5cb5df82e8bac02d52c05d53b534913d0bc49ac46b9b"
+    },
+    {
+      "path": "lib/mingw64/toolchain.json",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912387280,
+      "artifact_zip_sha256": "cbadfef942a757bcb88c15fdddd553e126ae435fb3065190d728a51a15b465d2",
+      "file_sha256": "bece27ba6f1daca438f8e5860e108b4de1dfd3b8b98a5015b1c1dd71a522532c"
+    },
+    {
+      "path": "lib/mingw64/libgraphics.a",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912387280,
+      "artifact_zip_sha256": "cbadfef942a757bcb88c15fdddd553e126ae435fb3065190d728a51a15b465d2",
+      "file_sha256": "12394cb91eebfcda12dd88e15e61a62f61377fa9f998b8a99f91a07415fd1cb5"
+    },
+    {
+      "path": "lib/mingw64/crt.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912387280,
+      "artifact_zip_sha256": "cbadfef942a757bcb88c15fdddd553e126ae435fb3065190d728a51a15b465d2",
+      "file_sha256": "11bdbb557fd21f43b76e03172f8e00950a0702a2cae35c5ecc7c6b6d90de65d1"
+    },
+    {
+      "path": "lib/mingw64/compiler-version.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912387280,
+      "artifact_zip_sha256": "cbadfef942a757bcb88c15fdddd553e126ae435fb3065190d728a51a15b465d2",
+      "file_sha256": "ad58dcd42c81701f4b0d3ad5d4f6f92ace820ce21e7192e274bba054bca9c0e9"
+    },
+    {
+      "path": "lib/mingw64/exception-model.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912387280,
+      "artifact_zip_sha256": "cbadfef942a757bcb88c15fdddd553e126ae435fb3065190d728a51a15b465d2",
+      "file_sha256": "a9c553e7df95a1d2b399f27865461c78282944add508e2655e7948f49c409a44"
+    },
+    {
+      "path": "lib/vs2019/x86/graphicsd.lib",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912378206,
+      "artifact_zip_sha256": "a5d7b3a7c513c238eed6a561c0c1498196ae53e3ba584c68a6e6c5962eefd44d",
+      "file_sha256": "5630137fc3bf13a5af210cb451cf39d86b7f6abd1aa9dc65a8c6c83c655ffae9"
+    },
+    {
+      "path": "lib/linux/x86_64/libgraphics.a",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912256845,
+      "artifact_zip_sha256": "624402fcdb459dc42fe5a7fb94ac4b139318e9e895648275e611bb17ce5f5c0d",
+      "file_sha256": "c6a8e698414582ec9e4aec2087501355fb9699540843eae781f3e3ef822a495b"
+    },
+    {
+      "path": "lib/vs2022/x64/graphicsd.lib",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912233892,
+      "artifact_zip_sha256": "ffd537ad2a9a81d5252b027eb115186433abc2338a4afdc86079ab311639151d",
+      "file_sha256": "9dbccce79c9f7c080588f6bc8b7572a920fb9506a87f614f78e6bea676a614fb"
+    },
+    {
+      "path": "lib/redpanda/thread-model.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912187295,
+      "artifact_zip_sha256": "f783beef5b030e9b6a00e0e302b86e103f3ab1f0a2bbf82483f0b2327e798692",
+      "file_sha256": "84f8fd7a52973f3b307972af7dca7f66c98743c78f556f5f234b13e7a867c35d"
+    },
+    {
+      "path": "lib/redpanda/compiler-target.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912187295,
+      "artifact_zip_sha256": "f783beef5b030e9b6a00e0e302b86e103f3ab1f0a2bbf82483f0b2327e798692",
+      "file_sha256": "5a93bd82f1f12e8b275a5cb5df82e8bac02d52c05d53b534913d0bc49ac46b9b"
+    },
+    {
+      "path": "lib/redpanda/toolchain.json",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912187295,
+      "artifact_zip_sha256": "f783beef5b030e9b6a00e0e302b86e103f3ab1f0a2bbf82483f0b2327e798692",
+      "file_sha256": "e561a77363de76e9b3496428d7aab2939e46a8e44eef20fe0d51378444fe4825"
+    },
+    {
+      "path": "lib/redpanda/libgraphics.a",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912187295,
+      "artifact_zip_sha256": "f783beef5b030e9b6a00e0e302b86e103f3ab1f0a2bbf82483f0b2327e798692",
+      "file_sha256": "6423f22fe79d00086476355cb1fd14a04a81d19ea34d8b6875c68b8427e55b6c"
+    },
+    {
+      "path": "lib/redpanda/crt.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912187295,
+      "artifact_zip_sha256": "f783beef5b030e9b6a00e0e302b86e103f3ab1f0a2bbf82483f0b2327e798692",
+      "file_sha256": "11bdbb557fd21f43b76e03172f8e00950a0702a2cae35c5ecc7c6b6d90de65d1"
+    },
+    {
+      "path": "lib/redpanda/compiler-version.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912187295,
+      "artifact_zip_sha256": "f783beef5b030e9b6a00e0e302b86e103f3ab1f0a2bbf82483f0b2327e798692",
+      "file_sha256": "ea80b861e4dd7662b796398e65ccd05f50c5098ae3600d9f45a6a2602591e3ae"
+    },
+    {
+      "path": "lib/redpanda/exception-model.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17912187295,
+      "artifact_zip_sha256": "f783beef5b030e9b6a00e0e302b86e103f3ab1f0a2bbf82483f0b2327e798692",
+      "file_sha256": "a9c553e7df95a1d2b399f27865461c78282944add508e2655e7948f49c409a44"
+    },
+    {
+      "path": "lib/mingw-w64-debian/thread-model.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17911942819,
+      "artifact_zip_sha256": "c4b0174880f52d7e3b6e7fe7f869f39f5c75f056672b484a3229a05e08a4eb69",
+      "file_sha256": "65879214244867e6ccd5ef83022644ddb1e3448eada6f7b009bf44da3a3dc7dc"
+    },
+    {
+      "path": "lib/mingw-w64-debian/compiler-target.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17911942819,
+      "artifact_zip_sha256": "c4b0174880f52d7e3b6e7fe7f869f39f5c75f056672b484a3229a05e08a4eb69",
+      "file_sha256": "fcc08a9dcc53089d8fd04e0761f1965f040ec34eac43157c0953a28cde4bd17c"
     },
     {
       "path": "lib/mingw-w64-debian/toolchain.json",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910687803,
-      "artifact_zip_sha256": "374fb93e191fe847587550f90aaccf2e231f06b58cfdd89b7e58113a0e9d5901",
+      "run_id": 51948884353,
+      "artifact_id": 17911942819,
+      "artifact_zip_sha256": "c4b0174880f52d7e3b6e7fe7f869f39f5c75f056672b484a3229a05e08a4eb69",
       "file_sha256": "602ca200ab236792472413f4a1e0308790ba1b468db4b1046ebfd59b3a3f2671"
     },
     {
-      "path": "lib/mingw-w64-debian/compiler-version.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "path": "lib/mingw-w64-debian/libgraphics.a",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910687803,
-      "artifact_zip_sha256": "374fb93e191fe847587550f90aaccf2e231f06b58cfdd89b7e58113a0e9d5901",
+      "run_id": 51948884353,
+      "artifact_id": 17911942819,
+      "artifact_zip_sha256": "c4b0174880f52d7e3b6e7fe7f869f39f5c75f056672b484a3229a05e08a4eb69",
+      "file_sha256": "50c439e4abc3f2879dcaf0f59038323e6d0ffcfef2f2a3584660b89bf9cc564c"
+    },
+    {
+      "path": "lib/mingw-w64-debian/crt.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17911942819,
+      "artifact_zip_sha256": "c4b0174880f52d7e3b6e7fe7f869f39f5c75f056672b484a3229a05e08a4eb69",
+      "file_sha256": "ee049c4d599ee37fb02c638dea3e7a3c578f673863d05cb2850df748963443ec"
+    },
+    {
+      "path": "lib/mingw-w64-debian/compiler-version.txt",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "GitHub Actions",
+      "run_id": 51948884353,
+      "artifact_id": 17911942819,
+      "artifact_zip_sha256": "c4b0174880f52d7e3b6e7fe7f869f39f5c75f056672b484a3229a05e08a4eb69",
       "file_sha256": "c7a660d85b1576499f99ebd9ae8056c05bb58aee7c7dda27c10fe6a71e599e5e"
     },
     {
       "path": "lib/mingw-w64-debian/exception-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910687803,
-      "artifact_zip_sha256": "374fb93e191fe847587550f90aaccf2e231f06b58cfdd89b7e58113a0e9d5901",
+      "run_id": 51948884353,
+      "artifact_id": 17911942819,
+      "artifact_zip_sha256": "c4b0174880f52d7e3b6e7fe7f869f39f5c75f056672b484a3229a05e08a4eb69",
       "file_sha256": "976881bd71c973f9e1b8bdc21126cc6bad23c4c48bbe7bd3cb9597e77e5b8a9c"
     },
     {
-      "path": "lib/mingw-w64-debian/crt.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910687803,
-      "artifact_zip_sha256": "374fb93e191fe847587550f90aaccf2e231f06b58cfdd89b7e58113a0e9d5901",
-      "file_sha256": "ee049c4d599ee37fb02c638dea3e7a3c578f673863d05cb2850df748963443ec"
-    },
-    {
-      "path": "lib/mingw-w64-debian/compiler-target.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910687803,
-      "artifact_zip_sha256": "374fb93e191fe847587550f90aaccf2e231f06b58cfdd89b7e58113a0e9d5901",
-      "file_sha256": "fcc08a9dcc53089d8fd04e0761f1965f040ec34eac43157c0953a28cde4bd17c"
-    },
-    {
-      "path": "lib/mingw-w64-debian/thread-model.txt",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910687803,
-      "artifact_zip_sha256": "374fb93e191fe847587550f90aaccf2e231f06b58cfdd89b7e58113a0e9d5901",
-      "file_sha256": "65879214244867e6ccd5ef83022644ddb1e3448eada6f7b009bf44da3a3dc7dc"
-    },
-    {
-      "path": "lib/mingw-w64-debian/libgraphics.a",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910687803,
-      "artifact_zip_sha256": "374fb93e191fe847587550f90aaccf2e231f06b58cfdd89b7e58113a0e9d5901",
-      "file_sha256": "4eec922a4b2b9ac99c07b66a4127569c4f4375f642df2ed200117983a9ff91a3"
-    },
-    {
-      "path": "lib/vs2022/x64/graphics.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910358584,
-      "artifact_zip_sha256": "bff45375d0a2085e9dd834ecb8fcc443c04e4109e9f885d5c10e7396960ea471",
-      "file_sha256": "47252c41d0a2f27107059d6972fd305c409df71679a55dbe558ee9d1c912906b"
-    },
-    {
       "path": "lib/vs2019/x64/graphics.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910339889,
-      "artifact_zip_sha256": "1d11688428f860c1581fea037781b1fd32e3f33246816c9e7f9905936dd40aa8",
-      "file_sha256": "d5562ff49b7f0bb2464d8e47f82f96bb06fa4238fa67c3ba886b9aeca4626bec"
-    },
-    {
-      "path": "lib/vs2019/x64/graphicsd.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "GitHub Actions",
-      "run_id": 51945453423,
-      "artifact_id": 17910154350,
-      "artifact_zip_sha256": "d358e1dbc062c075427c5d9f79dae3a1ac4bce67a449d463018cd534a07375d0",
-      "file_sha256": "f1bcb0b8fa81cdc10cd35a2a197c89f6a4e57b73a4cd57131b5fb1f9c5acf16e"
+      "run_id": 51948884353,
+      "artifact_id": 17911734387,
+      "artifact_zip_sha256": "5f7947f91640b3b4019c63688dd86cb0f3872b141935fe3c7fbd80b73ed31af1",
+      "file_sha256": "1c4515075947b0a3db40f3841736f0c1220d9c183370463ab377d4feb5fcf8cd"
     },
     {
       "path": "lib/msvc/x64/graphics.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "copy of lib/vs2019/x64/graphics.lib",
-      "file_sha256": "d5562ff49b7f0bb2464d8e47f82f96bb06fa4238fa67c3ba886b9aeca4626bec"
+      "file_sha256": "1c4515075947b0a3db40f3841736f0c1220d9c183370463ab377d4feb5fcf8cd"
     },
     {
       "path": "lib/msvc/x64/graphicsd.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "copy of lib/vs2019/x64/graphicsd.lib",
-      "file_sha256": "f1bcb0b8fa81cdc10cd35a2a197c89f6a4e57b73a4cd57131b5fb1f9c5acf16e"
+      "file_sha256": "879c7a28ed1724dd385c8ac7cbaa490768e18b379f9e33d79de852b9b588a3ec"
     },
     {
       "path": "lib/msvc/x86/graphics.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "copy of lib/vs2019/x86/graphics.lib",
-      "file_sha256": "87442c181408e236c21ec0d68d6ab41915361e67a4525e9f63cc0217d83cadff"
+      "file_sha256": "121c8f92af2a059c3ea2b2eb08bf1bd8a8e53bd42678ac246eb75ac47dd604a0"
     },
     {
       "path": "lib/msvc/x86/graphicsd.lib",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "copy of lib/vs2019/x86/graphicsd.lib",
-      "file_sha256": "0b97ddc61cc1d936366ce37ce9427d41bee58c6da2c93a6d6eb0624d116f0d9d"
+      "file_sha256": "5630137fc3bf13a5af210cb451cf39d86b7f6abd1aa9dc65a8c6c83c655ffae9"
     },
     {
       "path": "lib/macOS/libgraphics.a",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
-      "source": "fresh isolated local Mac universal via utils/release.sh; min deployment11; all extracted demos/random, per-arch graph_5star/camera_base/random links passed; exact Intel prebuilt wide-format contract and 17+15 full pixel comparisons PASS",
-      "file_sha256": "201739a3cf0dbfa1f71e95bf0e8870625805853365e37ae24894d722fe909ffa",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
+      "source": "fresh isolated local Mac universal via utils/release.sh; min deployment11; fresh local release.sh build and packaged native demo/random checks; exact final SDK consumer and physical native checks follow",
+      "file_sha256": "1ea472326f507633449200e3c6b123b60c89a62352774cb451f3881db2fbe20e",
       "local_build_log": "mac-build.log"
     },
     {
       "path": "source/xege-26.12.0-source.tar.gz",
-      "source_commit": "c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e",
+      "source_commit": "5e79582907fef39c1142776b63795e6fb98bf813",
       "source": "exact tracked source + pinned ccap d1876005be7e7cc0c370fadd05dbac6c658c4a17",
-      "file_sha256": "3dde294168f56f9cee8971dfc055afca9d5ce2aa244b68833cd2d4ebfac84aa7"
+      "file_sha256": "8da3bec3ec2c7f2c1df320734feff0671349c4627dcbcffefecac57a7444b67f"
     }
   ]
 }

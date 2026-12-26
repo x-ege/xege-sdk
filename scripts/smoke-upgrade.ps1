@@ -99,6 +99,14 @@ int main() {
     foreach ($kind in @('legacy','v141','vs','mingw')) {
       $dest=Join-Path $fixture $kind
       Seed $old $dest $kind
+      if ($kind -eq 'mingw') {
+          $targetTriple=(Get-Content "$new\lib\mingw64\compiler-target.txt" -Raw).Trim()
+          $version=(Get-Content "$new\lib\mingw64\compiler-version.txt" -Raw).Trim()
+          if ((& $gpp -dumpmachine).Trim() -ne $targetTriple -or (& $gpp -dumpfullversion).Trim() -ne $version) { throw 'Host compiler does not match current SDK' }
+          $gccRoot="$dest\lib\gcc\$targetTriple\$version"
+          New-Item -ItemType Directory -Path $gccRoot -Force | Out-Null
+          Copy-Item -LiteralPath (& $gpp -print-libgcc-file-name).Trim() -Destination "$gccRoot\libgcc.a"
+      }
       $before=Snapshot $dest
       # Old official 25.11 SDK files copied to isolated IDE-shaped fixture.
       if ($kind -eq 'legacy' -or $kind -eq 'v141') {

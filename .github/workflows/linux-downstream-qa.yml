@@ -1,0 +1,35 @@
+name: XEGE 26.12 Linux native downstream visual QA
+on:
+  push:
+    branches: [qa/26.12-sudoku-exact]
+permissions:
+  contents: read
+jobs:
+  native-visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify frozen SDK
+        run: |
+          git merge-base --is-ancestor 1a12b36cf2eeea819b7705922918a99ea1c9840a HEAD
+          test -z "$(git diff --name-only 1a12b36cf2eeea819b7705922918a99ea1c9840a HEAD -- . | grep -v '^qa/' | grep -v '^\.github/workflows/linux-downstream-qa.yml$' | grep -v '^\.github/workflows/windows-ecosystem-qa.yml$' || true)"
+          test "$(cat source-commit.txt)" = c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e
+          python3 scripts/sdk_artifacts.py verify
+      - name: Install native Linux X11/Cairo and isolated display utilities
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libcairo2-dev libx11-dev pkg-config xvfb xauth xdotool x11-utils x11-apps openbox imagemagick python3-pil fonts-noto-cjk
+      - name: Build exact public source refs on native SDK
+        run: bash qa/linux-downstream-build.sh
+      - name: Actual native X11 window visual checks
+        if: always()
+        run: xvfb-run -a -s '-screen 0 1920x1080x24' bash -c 'openbox >/tmp/xege-openbox.log 2>&1 & wm=$!; trap "kill $wm 2>/dev/null || true" EXIT; sleep 1; unset EGE_HEADLESS; /usr/bin/python3 qa/linux-downstream-visual.py'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-exact-sudoku-1a12b36
+          path: qa-evidence/
+          if-no-files-found: error
+          retention-days: 30

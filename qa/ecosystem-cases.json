@@ -1,0 +1,20 @@
+[
+  {
+    "name": "Sudoku",
+    "owner": "wysaid",
+    "sha": "2d8324474ae51ef167c85b483b40d20c4bd6a0d1",
+    "patterns": [
+      "/CMakeLists.txt",
+      "/Sudoku.cpp"
+    ],
+    "cases": [
+      {
+        "name": "Sudoku",
+        "sources": [
+          "Sudoku.cpp"
+        ],
+        "interaction": "sudoku-hint"
+      }
+    ]
+  }
+]

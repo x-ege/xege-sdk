@@ -94,7 +94,7 @@ if(WIN32)
             OUTPUT_VARIABLE _actual_version OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _version_status)
         execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -dumpmachine
             OUTPUT_VARIABLE _actual_target OUTPUT_STRIP_TRAILING_WHITESPACE RESULT_VARIABLE _target_status)
-        execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -v
+        execute_process(COMMAND "${CMAKE_COMMAND}" -E env LC_ALL=C "${CMAKE_CXX_COMPILER}" -v
             ERROR_VARIABLE _actual_verbose OUTPUT_VARIABLE _actual_verbose_out RESULT_VARIABLE _verbose_status)
         string(REGEX MATCH "Thread model:[ \t]*([^\r\n]+)" _thread_match "${_actual_verbose}\n${_actual_verbose_out}")
         string(STRIP "${CMAKE_MATCH_1}" _actual_thread)

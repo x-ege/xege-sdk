@@ -134,8 +134,9 @@ def check_legal_payload(root, commit):
             and "Version 2.1" in license_path.read_text(encoding="utf-8"), "missing LGPL-2.1 license text")
     notice=root/"THIRD_PARTY_NOTICES.md"
     require(notice.is_file() and notice.stat().st_size>0, "missing third-party notices")
-    texts=[f for f in (root/"licenses").rglob("*") if f.is_file()]
-    require(texts and all(f.stat().st_size>0 for f in texts), "missing third-party license texts")
+    for name in ("ccap-MIT.txt","stb-MIT-or-public-domain.txt","sdefl-sinfl-MIT-or-public-domain.txt","AGPL-3.0.txt"):
+        f=root/"licenses"/name
+        require(f.is_file() and f.stat().st_size>0, f"missing third-party license text: {name}")
     source=root/"source"/f"xege-{VERSION}-source.tar.gz"
     require(source.is_file() and source.stat().st_size>0, "missing corresponding source archive")
     # Inspect without extracting or following links. The source tree may contain
@@ -167,7 +168,10 @@ def check_legal_payload(root, commit):
         require(read("source-commit.txt").decode().strip()==commit, "corresponding source commit mismatch")
         require(read("source-submodules.txt").decode().splitlines()==(root/"source-submodules.txt").read_text().splitlines(),
                 "corresponding source submodules mismatch")
-        require(len(read("3rdparty/ccap/LICENSE"))>0, "missing ccap license in corresponding source")
+        require(read("3rdparty/ccap/LICENSE")== (root/"licenses"/"ccap-MIT.txt").read_bytes(),
+                "ccap source and distributed license differ")
+        require(len(read("src/random.cpp"))>0 and len(read("CMakeLists.txt"))>0,
+                "incomplete corresponding source")
 
 
 def check_toolchains(root):

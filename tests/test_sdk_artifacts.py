@@ -49,12 +49,14 @@ def create_zip(path, invalid=None):
         license_text=b"GNU LESSER GENERAL PUBLIC LICENSE\nVersion 2.1\nSynthetic test only"
         z.writestr("ege-26.12.0/LICENSE",license_text)
         z.writestr("ege-26.12.0/THIRD_PARTY_NOTICES.md","Synthetic test notice")
-        z.writestr("ege-26.12.0/licenses/ccap.txt","Synthetic test license")
+        for name in ("ccap-MIT.txt","stb-MIT-or-public-domain.txt","sdefl-sinfl-MIT-or-public-domain.txt","AGPL-3.0.txt"):
+            z.writestr("ege-26.12.0/licenses/"+name,"Synthetic test license")
         source=io.BytesIO()
         with tarfile.open(fileobj=source,mode="w:gz") as t:
             for name,data in (("LICENSE",license_text),("source-commit.txt",(COMMIT+"\n").encode()),
                     ("source-submodules.txt",(" "+"b"*40+" 3rdparty/ccap\n").encode()),
-                    ("3rdparty/ccap/LICENSE",b"Synthetic test license")):
+                    ("3rdparty/ccap/LICENSE",b"Synthetic test license"),
+                    ("src/random.cpp",b"Synthetic"),("CMakeLists.txt",b"Synthetic")):
                 entry=tarfile.TarInfo("xege-source/"+name); entry.size=len(data); t.addfile(entry,io.BytesIO(data))
         z.writestr("ege-26.12.0/source/xege-26.12.0-source.tar.gz",source.getvalue())
         for variant in sdk.MINGW:

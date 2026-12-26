@@ -76,10 +76,28 @@ jobs:
           Copy-Item "ege-installer\dist\$file" dist
           $hash = (Get-FileHash "dist\$file" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  $file" | Set-Content -Encoding ascii "dist\SHA256SUMS"
+      - name: Run and export digest-pinned official old installer payload
+        id: old-exe
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $old = Join-Path $env:RUNNER_TEMP 'ege-installer-25.11.1.exe'
+          Invoke-WebRequest -Uri 'https://github.com/x-ege/ege-installer/releases/download/v25.11.1/ege-installer-25.11.1.exe' -OutFile $old
+          .\scripts\smoke-old-installer-ui.ps1 -Installer $old -ExpectedVersion '25.11.0' -OutputSdk "$env:RUNNER_TEMP\old-installer-sdk"
       - name: Verify actual installer UI and disposable compiler copies
         shell: pwsh
         run: |
-          .\scripts\smoke-installer-ui.ps1 -Installer "dist\ege-installer-$env:EGE_VERSION.exe" -ExpectedVersion "$env:EGE_VERSION" -WindowsSdk "$env:RUNNER_TEMP\ege-windows-sdk" -OldSdk "old-sdk" -MingwGpp "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin\g++.exe"
+          $gpp = "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin\g++.exe"
+          if ("${{ steps.old-exe.outcome }}" -eq 'success') {
+            .\scripts\smoke-installer-ui.ps1 -Installer "dist\ege-installer-$env:EGE_VERSION.exe" -ExpectedVersion "$env:EGE_VERSION" -WindowsSdk "$env:RUNNER_TEMP\ege-windows-sdk" -OldSdk "$env:RUNNER_TEMP\old-installer-sdk" -MingwGpp $gpp -OldInstaller "$env:RUNNER_TEMP\ege-installer-25.11.1.exe"
+          } else {
+            Write-Warning 'Old EXE UI baseline failed; continuing candidate checks against pinned official SDK checkout (not an actual old installer pass)'
+            .\scripts\smoke-installer-ui.ps1 -Installer "dist\ege-installer-$env:EGE_VERSION.exe" -ExpectedVersion "$env:EGE_VERSION" -WindowsSdk "$env:RUNNER_TEMP\ege-windows-sdk" -OldSdk "old-sdk" -MingwGpp $gpp
+          }
+      - name: Require official old installer UI acceptance
+        if: steps.old-exe.outcome != 'success'
+        shell: pwsh
+        run: throw 'Official old installer baseline not verified; candidate artifact may be retained but upgrade acceptance remains incomplete.'
       - uses: actions/upload-artifact@v4
         if: always() && steps.build-installer.outcome == 'success'
         with:

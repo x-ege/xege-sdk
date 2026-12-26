@@ -3,7 +3,8 @@ param(
   [Parameter(Mandatory=$true)][string]$OldSdk,
   [Parameter(Mandatory=$true)][string]$NewSdk,
   [Parameter(Mandatory=$true)][string]$InstallerJs,
-  [Parameter(Mandatory=$true)][string]$MingwGpp
+  [Parameter(Mandatory=$true)][string]$MingwGpp,
+  [string]$OldInstaller
 )
 $ErrorActionPreference = 'Stop'
 if (!$env:GITHUB_ACTIONS -or !$env:RUNNER_TEMP) { throw 'Hosted runner required' }
@@ -12,7 +13,10 @@ $new = (Resolve-Path -LiteralPath $NewSdk).Path
 $js = (Resolve-Path -LiteralPath $InstallerJs).Path
 $gpp = (Resolve-Path -LiteralPath $MingwGpp).Path
 $cl = (Get-Command cl.exe -ErrorAction Stop).Source
-if ((git -C $old rev-parse HEAD) -ne '52fea90198f8f59bb6db7bdf3b1d87937df1dfd1') { throw 'Incorrect 25.11.0 public SDK revision' }
+if ($OldInstaller) {
+  if ((Get-FileHash -LiteralPath $OldInstaller -Algorithm SHA256).Hash -ne 'CFDB1E826B8F746DE2D2AE3F3E8FD47FB557B164E6998D59AB6573DCC5749070') { throw 'Incorrect official 25.11.1 installer digest' }
+  if (!$old.StartsWith([IO.Path]::GetFullPath($env:RUNNER_TEMP).TrimEnd('\')+'\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Old installer payload must be in runner temp' }
+} elseif ((git -C $old rev-parse HEAD) -ne '52fea90198f8f59bb6db7bdf3b1d87937df1dfd1') { throw 'Incorrect 25.11.0 public SDK revision' }
 $fixture = Join-Path $env:RUNNER_TEMP ("xege-25-11-upgrade-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $fixture | Out-Null
 function Snapshot([string]$root) {
@@ -88,6 +92,7 @@ int main() {
       if ($process.ExitCode -ne 0) { throw "$kind $phase pixel consumer exit $($process.ExitCode)" }
       Write-Host "Native compiled pixel consumer passed: $kind / $phase"
     }
+    $oldVersion = if ($OldInstaller) {'25.11.1'} else {'25.11.0'}
     foreach ($kind in @('legacy','vs','mingw')) {
       $dest=Join-Path $fixture $kind
       Seed $old $dest $kind
@@ -100,7 +105,7 @@ int main() {
         Write-Host 'Legacy Dev-C++ official 25.11 SDK fixture unchanged (install/uninstall blocked).'
         continue
       }
-      BuildConsumer $dest $kind '25.11'
+      BuildConsumer $dest $kind $oldVersion
       InvokeFixture $dest $kind uninstall $false
       AssertSnapshot $before (Snapshot $dest) "$kind old-version uninstall refusal"
       InvokeFixture $dest $kind install $true

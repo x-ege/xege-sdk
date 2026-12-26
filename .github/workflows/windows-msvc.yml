@@ -40,7 +40,7 @@ jobs:
     
     - name: Build independent SDK consumer
       run: |
-        cmake -S tests/consumer -B build/consumer -A ${{ matrix.arch == 'x86' && 'Win32' || 'x64' }}
+        cmake -S tests/consumer -B build/consumer -A ${{ matrix.arch == 'x86' && 'Win32' || 'x64' }} -DEGE_SDK_ENABLE_WINDOW_TESTS=${{ matrix.arch == 'x64' && matrix.build_type == 'Release' && 'ON' || 'OFF' }}
         cmake --build build/consumer --config ${{ matrix.build_type }}
         ctest --test-dir build/consumer -C ${{ matrix.build_type }} --output-on-failure
 

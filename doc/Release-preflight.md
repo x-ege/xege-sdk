@@ -22,7 +22,11 @@ maintainer approval.
 - Test the extracted package using `tests/consumer` as a standalone CMake
   project on Win32 x86/x64 (MSVC Release/Debug and x64 MinGW), macOS (Intel
   and arm64), and Linux x86_64 Cairo/Xlib. Actual native GUI must be checked
-  separately, including resize/redraw/input/close. Linux Wayland compatibility
+  separately, including resize/redraw/input/close. Configure the extracted
+  consumer with `-DEGE_SDK_ENABLE_WINDOW_TESTS=ON` to exercise actual public
+  window/callback reinitialization; run only on a real desktop or Linux Xvfb.
+  The opt-in check fails if the desktop cannot be observed. Native headless
+  consumers also run the degenerate bevel crop regression. Linux Wayland compatibility
   requires XWayland, not a native Wayland backend.
 - Match the installer CI artifact's run and commit to the exact accepted SDK
   HEAD and pinned installer revision. Check the GitHub artifact digest and

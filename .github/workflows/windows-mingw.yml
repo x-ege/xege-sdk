@@ -29,6 +29,6 @@ jobs:
             fi
             grep -F "XEGE MinGW profile mismatch" "build/reject-$variant.log"
           done
-          cmake -S tests/consumer -B build/consumer -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake -S tests/consumer -B build/consumer -G Ninja -DCMAKE_BUILD_TYPE=Release -DEGE_SDK_ENABLE_WINDOW_TESTS=ON
           cmake --build build/consumer
           ctest --test-dir build/consumer --output-on-failure

@@ -83,7 +83,8 @@ int main() {
       }
       if ($LASTEXITCODE -ne 0) { throw "$kind $phase consumer build failed" }
       $env:EGE_HEADLESS = '1'
-      $process = Start-Process -FilePath $out -PassThru -Wait
+      $process = Start-Process -FilePath $out -PassThru
+      if (!$process.WaitForExit(20000)) { $process.Kill(); [void]$process.WaitForExit(5000); throw "$kind $phase pixel consumer timed out" }
       if ($process.ExitCode -ne 0) { throw "$kind $phase pixel consumer exit $($process.ExitCode)" }
       Write-Host "Native compiled pixel consumer passed: $kind / $phase"
     }

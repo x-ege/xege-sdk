@@ -1,0 +1,39 @@
+name: XEGE 26.12 Windows visual demo QA
+on:
+  push:
+    branches: [qa/26.12-windows-demo-visual]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  visual:
+    runs-on: windows-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read back exact SDK candidate source
+        shell: pwsh
+        run: |
+          if ((git rev-parse HEAD^) -ne '4ea909f8854cf578e2a4935166f3d1fbe889327c') { throw 'QA branch must have exact SDK candidate as parent' }
+          if ((Get-Content source-commit.txt -Raw).Trim() -notmatch '^3a03bff') { throw 'Unexpected core pin' }
+          python scripts/sdk_artifacts.py verify
+      - name: Download prior verified native MSVC x64 Release demo artifact
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 51892849031
+          name: demos-windows-msvc-x64-Release
+          path: qa-bin
+      - name: Run and capture actual native windows
+        shell: pwsh
+        run: |
+          .\qa\windows-demo-visual.ps1 -BinDir qa-bin -DemoDir demo -EvidenceDir qa-evidence
+      - name: Upload client-only screenshots and QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-demo-visual-4ea909f-x64-release
+          path: qa-evidence/
+          if-no-files-found: error
+          retention-days: 30

@@ -179,6 +179,7 @@ def check_toolchains(root):
         require((directory/"compiler-version.txt").read_text().strip()==version, f"compiler metadata mismatch: {name}")
         if name in FIXED_COMPILERS:
             require(version==FIXED_COMPILERS[name], f"wrong compiler for {name}: expected {FIXED_COMPILERS[name]}, got {version}")
+            require(HEX64.fullmatch(profile.get("source_archive_sha256","")), f"missing compiler distribution hash: {name}")
         require(str(profile.get("target","")).startswith("x86_64-w64-mingw32"), f"wrong target for {name}")
         for key in ("thread_model","crt","exception_model","mingw_w64_version","compiler_verbose"):
             require(bool(profile.get(key)), f"missing {key} in toolchain {name}")

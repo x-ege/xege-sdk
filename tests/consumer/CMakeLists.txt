@@ -10,3 +10,8 @@ target_link_libraries(sdk_smoke PRIVATE EGE::EGE)
 enable_testing()
 add_test(NAME sdk-pixel-smoke COMMAND sdk_smoke)
 set_tests_properties(sdk-pixel-smoke PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
+
+add_executable(sdk_random_contract random.cpp)
+target_link_libraries(sdk_random_contract PRIVATE EGE::EGE)
+add_test(NAME sdk-random-contract COMMAND sdk_random_contract)
+set_tests_properties(sdk-random-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")

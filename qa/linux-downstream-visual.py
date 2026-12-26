@@ -6,9 +6,8 @@ assert os.environ.get("GITHUB_ACTIONS") and os.environ.get("DISPLAY")
 root=pathlib.Path(os.environ["RUNNER_TEMP"])/"xege-linux-downstream"
 out=pathlib.Path.cwd()/"qa-evidence";out.mkdir(exist_ok=True)
 cases=[
-    ("Redstone",root/"redstone-run/redstone",root/"redstone-run","65341d1268704f45d67dd57fe3b9dd3b2731c530","redstone"),
-    ("tutorial-15",root/"tutorial-build/bin/Release/ege__15_Text_style",root/"tutorial-build/bin/Release","9f614643d625e48ee45ff1fd6b20e136e873dc24","key"),
-    ("SceneRoaming",root/"scene-run/scene",root/"scene-run","58a50e5c5a80363399f01031d7be5216e5cf9d1b","scene"),
+    ("SchulteGrid",root/"SchulteGrid-build/SchulteGrid",root/"SchulteGrid-build","a5ae79a4c67c3c6d46581e938cd7ee28757db25d","score"),
+    ("HuaRongRoad",root/"HuaRongRoad-build/HuaRongRoad",root/"HuaRongRoad-build","c3434e791c169e6312b2323a442557eef284bc52","slide"),
 ]
 def run(*args):
     return sp.run(args, capture_output=True,text=True,timeout=8)
@@ -86,7 +85,22 @@ for name,exe,cwd,commit,mode in cases:
         run("xdotool","windowactivate","--sync",wid)
         time.sleep(.9)
         r["frameA"]=snap(wid,name+"-a")
-        if mode=="redstone":
+        if mode in ("score","slide"):
+            run("xdotool","key","--window",wid,"3")
+            time.sleep(1.0)
+            # HWND/XID remains same; project resizes the existing native window.
+            r["frameA"]=snap(wid,name+"-board-before")
+            if mode=="score":
+                cell=r["frameA"]["height"]/4
+                run("xdotool","mousemove","--window",wid,str(int(cell*.5)),str(int(cell*1.5)),"click","1")
+                time.sleep(.4)
+                r["score"]=snap(wid,name+"-score")
+                time.sleep(2.3)
+            else:
+                for key in ("w","a","s","d"):
+                    run("xdotool","key","--window",wid,key)
+                    time.sleep(.35)
+        elif mode=="redstone":
             run("xdotool","key","--window",wid,"3")
             run("xdotool","mousemove","--window",wid,"80","80","click","3")
         elif mode=="scene":
@@ -98,7 +112,7 @@ for name,exe,cwd,commit,mode in cases:
             r["frameB"]=snap(wid,name+"-b")
         if r["frameB"]["colors"]<2 or r["frameB"]["nonDominant"]<.02:raise RuntimeError("Unexpected blank window")
         r["changed"]=r["frameA"]["pixelHash"]!=r["frameB"]["pixelHash"]
-        if mode=="redstone" and not r["changed"]:raise RuntimeError("Redstone block placement did not visibly change client")
+        if mode in ("score","slide","redstone") and not r["changed"]:raise RuntimeError("Expected input did not visibly change client")
         if mode=="key":
             run("xdotool","key","--window",wid,"space")
             try:p.wait(timeout=4);r["close"]="intended getch key"

@@ -29,7 +29,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: linux-downstream-visual-4ea909f
+          name: linux-exact-score-slide-4ea909f
           path: qa-evidence/
           if-no-files-found: error
           retention-days: 30

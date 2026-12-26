@@ -17,29 +17,16 @@ fetch_pinned() {
  git -C "$repo" -c core.hooksPath=/dev/null checkout -q --detach FETCH_HEAD || return 1
  test "$(git -C "$repo" rev-parse HEAD)" = "$sha"
 }
-links=("$sdk/lib/linux/x86_64/libgraphics.a")
-# shellcheck disable=SC2207
-links+=($(pkg-config --libs cairo x11) -pthread)
-# shellcheck disable=SC2207
-flags=(-std=c++17 -O1 "-I$sdk/include" $(pkg-config --cflags cairo x11))
 ok=0
-if fetch_pinned wysaid Minecraft-Redstone-Simulator 65341d1268704f45d67dd57fe3b9dd3b2731c530 '/Minecraft Redstone Simulator 1.1.cpp.c'; then
- mkdir redstone-run
- if g++ "${flags[@]}" -x c++ 'Minecraft-Redstone-Simulator/Minecraft Redstone Simulator 1.1.cpp.c' -x none "${links[@]}" -o redstone-run/redstone >"$out/redstone-build.log" 2>&1; then
-  file redstone-run/redstone | tee -a "$out/redstone-build.log"
+for project in SchulteGrid HuaRongRoad; do
+ case "$project" in
+   SchulteGrid) sha=a5ae79a4c67c3c6d46581e938cd7ee28757db25d; source='SchulteGrid 0.5.cpp.c';;
+   HuaRongRoad) sha=c3434e791c169e6312b2323a442557eef284bc52; source='HuaRongRoad 0.11b.cpp.c';;
+ esac
+ if fetch_pinned wysaid "$project" "$sha" '/CMakeLists.txt' '/native_desktop.hpp' "/$source" &&
+    cmake -S "$project" -B "$project-build" -DCMAKE_BUILD_TYPE=Release "-DEGE_SDK_DIR=$sdk" >"$out/$project-build.log" 2>&1 &&
+    cmake --build "$project-build" --parallel 4 >>"$out/$project-build.log" 2>&1; then
+    file "$project-build/$project" | tee -a "$out/$project-build.log"
  else ok=1; fi
-else ok=1; fi
-if fetch_pinned x-ege ege-samples 9f614643d625e48ee45ff1fd6b20e136e873dc24 '/CMakeLists.txt' '/Getting-started/'; then
- if cmake -S ege-samples -B tutorial-build -DCMAKE_BUILD_TYPE=Release "-DEGE_SDK_ROOT=$sdk" >"$out/tutorial-cmake.log" 2>&1 &&
-    cmake --build tutorial-build --parallel 4 --target ege__15_Text_style >>"$out/tutorial-cmake.log" 2>&1; then
-   test -x tutorial-build/bin/Release/ege__15_Text_style || ok=1
-   echo "Targeted genuine CMake tutorial 15 recheck; all18 prior run passed" | tee -a "$out/tutorial-cmake.log"
- else ok=1; fi
-else ok=1; fi
-if fetch_pinned x-ege ege-soft-3d 58a50e5c5a80363399f01031d7be5216e5cf9d1b '/demo-SceneRoaming.cpp' '/algorithm/' '/model/'; then
- mkdir scene-run
- if g++ "${flags[@]}" -Iege-soft-3d/algorithm -Iege-soft-3d/model ege-soft-3d/demo-SceneRoaming.cpp "${links[@]}" -o scene-run/scene >"$out/scene-build.log" 2>&1; then
-   file scene-run/scene | tee -a "$out/scene-build.log"
- else ok=1; fi
-else ok=1; fi
+done
 exit "$ok"

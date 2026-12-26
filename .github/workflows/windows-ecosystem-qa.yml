@@ -1,0 +1,40 @@
+name: XEGE 26.12 Windows downstream compatibility QA
+on:
+  push:
+    branches: [qa/26.12-windows-ecosystem]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact SDK and no candidate source changes
+        shell: pwsh
+        run: |
+          $base='4ea909f8854cf578e2a4935166f3d1fbe889327c'
+          git merge-base --is-ancestor $base HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'QA not based on pinned SDK' }
+          if (git diff --name-only $base HEAD | Where-Object { $_ -notlike 'qa/*' -and $_ -ne '.github/workflows/windows-ecosystem-qa.yml' }) { throw 'Unexpected SDK changes' }
+          python scripts/sdk_artifacts.py verify
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+      - name: Build pinned source and run native GUI compatibility checks
+        shell: pwsh
+        run: |
+          .\qa\windows-ecosystem.ps1 -Gpp "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin\g++.exe" -EvidenceDir qa-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-ecosystem-4ea909f
+          path: qa-evidence/
+          if-no-files-found: error
+          retention-days: 30

@@ -22,6 +22,9 @@ jobs:
     steps:
     - uses: actions/checkout@v4
     
+    - name: Verify imported SDK
+      run: python scripts/sdk_artifacts.py verify
+
     - name: Setup MSVC
       uses: ilammy/msvc-dev-cmd@v1
       with:
@@ -29,15 +32,21 @@ jobs:
     
     - name: Configure CMake
       run: |
-        cmake -B build
+        cmake -S . -B build -A ${{ matrix.arch == 'x86' && 'Win32' || 'x64' }}
     
     - name: Build
       run: |
         cmake --build build --config ${{ matrix.build_type }}
     
+    - name: Build independent SDK consumer
+      run: |
+        cmake -S tests/consumer -B build/consumer -A ${{ matrix.arch == 'x86' && 'Win32' || 'x64' }} -DEGE_SDK_ENABLE_WINDOW_TESTS=${{ matrix.arch == 'x64' && matrix.build_type == 'Release' && 'ON' || 'OFF' }}
+        cmake --build build/consumer --config ${{ matrix.build_type }}
+        ctest --test-dir build/consumer -C ${{ matrix.build_type }} --output-on-failure
+
     - name: Upload artifacts
       uses: actions/upload-artifact@v4
       with:
         name: demos-windows-msvc-${{ matrix.arch }}-${{ matrix.build_type }}
-        path: build/*.exe
-        if-no-files-found: warn
+        path: build/${{ matrix.build_type }}/*.exe
+        if-no-files-found: error

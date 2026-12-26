@@ -11,18 +11,9 @@
             "name": "Mac",
             "cStandard": "c11",
             "cppStandard": "c++17",
-            "defines": [
-                "_FORTIFY_SOURCE=0",
-                "SHOW_CONSOLE=1"
-            ],
-            "compilerArgs": [
-                "-mwindows",
-                "-static",
-                "-static-libgcc",
-                "-static-libstdc++"
-            ],
             "includePath": [
-                "${myDefaultIncludePath}"
+                "${workspaceFolder}/include",
+                "${workspaceFolder}/demo"
             ],
             "configurationProvider": "ms-vscode.cmake-tools"
         },
@@ -30,19 +21,9 @@
             "name": "Linux",
             "cStandard": "c11",
             "cppStandard": "c++17",
-            "compilerPath": "x86_64-w64-mingw32-g++",
-            "defines": [
-                "_FORTIFY_SOURCE=0",
-                "SHOW_CONSOLE=1"
-            ],
-            "compilerArgs": [
-                "-mwindows",
-                "-static",
-                "-static-libgcc",
-                "-static-libstdc++"
-            ],
             "includePath": [
-                "${myDefaultIncludePath}"
+                "${workspaceFolder}/include",
+                "${workspaceFolder}/demo"
             ],
             "configurationProvider": "ms-vscode.cmake-tools"
         },

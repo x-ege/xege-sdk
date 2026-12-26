@@ -1,52 +1,13 @@
-/*
-* EGE (Easy Graphics Engine)
-* 官网:          https://xege.org
-* 源代码:        https://github.com/x-ege/xege
-* SDK 仓库:      https://github.com/x-ege/xege-sdk
-* 安装器:        https://github.com/x-ege/ege-installer
-* 详细帮助文档，在压缩包里的 man 目录下，用浏览器打开 index.htm 就可以看到了
-*/
+EGE（Easy Graphics Engine）SDK — 26.12.0 发布候选
 
-EGE 图形库
+Windows：VS2019 16.11（v142 14.29.30133+）/VS2022/VS2026 x86/x64；64 位 MinGW-w64 需匹配库的工具链和运行时。
+macOS：macOS 11+、AppleClang、arm64/x86_64 universal。
+Linux：x86_64、GCC/Clang、Cairo/X11、PkgConfig、X11/XWayland。
 
-  EGE（Easy Graphics Engine），是 Windows 下的简易绘图库，面向 C/C++ 初学者。
-  接口简单直观，无需了解 Windows 编程即可快速上手图形编程，适用于 C 语言教学
-  和计算机图形学课程。免费开源（MIT License）。
+直接在解压目录运行 cmake -S . -B build 后 cmake --build build --target graph_5star （MSVC 加 --config Release）。
+macOS/Linux 为原生程序，无需 Wine。旧 VS2010、VS2017、Dev-C++ 与 32 位 MinGW 使用独立 25.11 历史渠道，禁止将旧库改名或混装：
+https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0
 
-  当前版本：25.11
-
-支持的开发环境
-  - Visual Studio 2017 ~ 2026（推荐）
-  - CLion（配合 XEGE Creator 插件）
-  - Visual Studio Code（配合 EGE 插件）
-  - 小熊猫 C++（已内置 EGE）
-  - Code::Blocks、Dev-C++、MinGW-w64
-  - 支持 Linux/macOS 下 MinGW-W64 交叉编译
-
-主要特性
-  ★ 简单易用  接口设计直观，几行代码即可绘图
-  ★ 功能丰富  支持图像读写（PNG/JPEG/BMP/GIF 等）、透明混合、旋转缩放、
-              相机捕捉、文本绘制、鼠标键盘输入等
-  ★ 高效渲染  预乘 Alpha 像素格式，优化的绘图管线
-  ★ 免费开源  MIT License，欢迎参与贡献
-
-简要使用说明
-
-  #include <graphics.h>
-  int main()
-  {
-      initgraph(640, 480);
-      circle(200, 200, 100);
-      getch();
-      closegraph();
-      return 0;
-  }
-
-相关链接
-  官网:        https://xege.org
-  源代码:      https://github.com/x-ege/xege
-  SDK 下载:    https://github.com/x-ege/xege-sdk/releases
-  安装器:      https://github.com/x-ege/ege-installer
-  API 文档:    https://xege.org/manual/api/
-  入门教程:    https://xege.org/manual/tutorial/
-  百度网盘:    https://pan.baidu.com/s/1qWxAgeK
+详见 README.md、doc/Installation-26.12.md、LICENSE 与第三方声明。
+实际来源查看 version.txt、source-commit.txt、artifact-provenance.json、sdk-build-info.json。
+候选须完整验收与单独批准后方可正式发布。

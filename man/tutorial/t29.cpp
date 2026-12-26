@@ -34,7 +34,7 @@ public:
 
         _img = ege::newimage(_r * 2, _r * 2);
 
-        color_t col = ege::hsv2rgb(myrand(360.0f), 1.0f, 1.0f);
+        ege::color_t col = ege::hsv2rgb(myrand(360.0f), 1.0f, 1.0f);
         ege::setcolor(col, _img);
         ege::setfillcolor(col, _img);
 
@@ -123,7 +123,7 @@ public:
         {
             m_pause = !m_pause;
         }
-        if (key == VK_ESCAPE) // 如果是ESC键，就标记为退出场景，VK_ESCAPE是SDK定义的宏
+        if (key == ege::key_esc) // 如果是ESC键，就标记为退出场景，ege::key_esc 是 EGE 的跨平台按键常量
         {
             m_endscene = 1;
         }

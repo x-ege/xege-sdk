@@ -14,3 +14,16 @@
 
 # Add other explicit eol exceptions below if truly required.
 # All remaining text files rely on auto detection / normalization.
+# A verified SDK payload is hashed byte-for-byte. Disable checkout newline
+# conversion for imported files (including headers and demos) across OSes.
+include/** -text
+lib/** -text
+demo/** -text
+version.txt -text
+source-commit.txt -text
+source-submodules.txt -text
+component-provenance.json -text
+LICENSE -text
+THIRD_PARTY_NOTICES.md -text
+licenses/** -text
+source/** -text

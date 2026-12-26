@@ -159,8 +159,8 @@ public:
             m_pause = !m_pause;
         }
 
-        // 如果是ESC键，就标记为退出场景，VK_ESCAPE是SDK定义的宏
-        if (key == VK_ESCAPE)
+        // 如果是ESC键，就标记为退出场景，ege::key_esc 是 EGE 的跨平台按键常量
+        if (key == ege::key_esc)
         {
             m_endscene = 1;
         }

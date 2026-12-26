@@ -1,4 +1,6 @@
-# EGE (Easy Graphics Engine) API 参考文档
+# EGE (Easy Graphics Engine) API 学习索引
+
+> 本文为历史教学索引，列出常用 API 与示意签名，并非自动生成的完整规范。26.12 精确签名、类型、默认参数与平台限制以随包 [include/ege.h](../include/ege.h) 为准。现代工具链及旧版分流见 [26.12 安装说明](../doc/Installation-26.12.md)；保留 [历史文档索引](../doc/Historical-docs.md)。
 
 ## 简介
 
@@ -6,10 +8,10 @@ EGE（Easy Graphics Engine）是一个适用于初学者的图形库，具有类
 
 ### 主要特性
 
-- **兼容性强**：支持 Visual Studio 6.0 至 Visual Studio 2022，MinGW，小熊猫C++等多种开发环境
+- **编译环境**：26.12 支持实际匹配的 Windows MSVC/MinGW、macOS AppleClang 与 Linux GCC/Clang；旧工具链使用对应历史版
 - **功能丰富**：提供基础绘图、高级绘图（抗锯齿、透明度）、图像处理、动画编程等功能
 - **多媒体支持**：支持多种图像格式（BMP, JPG, PNG, GIF）和音频播放
-- **跨平台**：支持 Windows 原生开发，以及 Linux/macOS 下的交叉编译
+- **跨平台**：26.12 Windows、macOS 和 Linux 为原生后端；Linux 使用 X11/XWayland
 
 ## API 模块概览
 
@@ -48,8 +50,8 @@ EGE 库的 API 按功能分为以下主要模块：
 
 #### 画布操作
 
-- `setworkingimage(PIMAGE pimg = NULL)` - 设置当前工作画布
-- `getworkingimage()` - 获取当前工作画布
+- `settarget(PIMAGE pbuf)` - 设置当前工作画布
+- `gettarget()` - 获取当前工作画布
 - `cleardevice(PIMAGE pimg = NULL)` - 清空画布
 
 #### 窗口设置
@@ -78,10 +80,10 @@ EGE 库的 API 按功能分为以下主要模块：
 
 ### 颜色创建
 
-- `rgb(int r, int g, int b)` - 创建 RGB 颜色
-- `rgba(int r, int g, int b, int a)` - 创建 RGBA 颜色（含透明度）
-- `hsl(float h, float s, float l)` - 创建 HSL 颜色
-- `hsv(float h, float s, float v)` - 创建 HSV 颜色
+- `EGERGB(r, g, b)` - 创建 RGB 颜色
+- `EGERGBA(r, g, b, a)` - 创建 RGBA 颜色（含透明度）
+- `hsl2rgb(h, s, l)` - 创建 HSL 颜色
+- `hsv2rgb(h, s, v)` - 创建 HSV 颜色
 
 ### 颜色转换
 
@@ -92,10 +94,10 @@ EGE 库的 API 按功能分为以下主要模块：
 
 ### 颜色操作
 
-- `getr(color_t color)` - 获取红色分量
-- `getg(color_t color)` - 获取绿色分量
-- `getb(color_t color)` - 获取蓝色分量
-- `geta(color_t color)` - 获取透明度分量
+- `EGEGET_R(color)` - 获取红色分量
+- `EGEGET_G(color)` - 获取绿色分量
+- `EGEGET_B(color)` - 获取蓝色分量
+- `EGEGET_A(color)` - 获取透明度分量
 
 ---
 
@@ -147,8 +149,8 @@ EGE 库的 API 按功能分为以下主要模块：
 
 ### 字体设置
 
-- `settextfont(int height, int width, LPCSTR fontname, PIMAGE pimg = NULL)` - 设置文本字体
-- `settextstyle(int height, int width, LPCSTR fontname, int orientation = 0, int weight = 0, bool italic = false, bool underline = false, bool strikeout = false, PIMAGE pimg = NULL)` - 设置文本样式
+- `setfont(int height, int width, const char* typeface, PIMAGE pimg = NULL)` - 设置文本字体
+- `setfont(const LOGFONTA* font, PIMAGE pimg = NULL) / setfont(const LOGFONTW* font, PIMAGE pimg = NULL)` - 设置文本样式
 
 ### 文本测量
 
@@ -163,7 +165,7 @@ EGE 库的 API 按功能分为以下主要模块：
 
 ### 图像创建与管理
 
-- `newimage(PIMAGE pimg, int width, int height)` - 创建新图像
+- `newimage(int width, int height)` - 创建新图像
 - `delimage(PIMAGE pimg)` - 删除图像
 - `getimage(PIMAGE pimg, int srcx, int srcy, int srcw, int srch)` - 获取屏幕图像
 
@@ -322,7 +324,7 @@ int main() {
 
 - `kbhit()` - 检测键盘输入
 - `getch()` - 获取字符输入（不回显）
-- `getche()` - 获取字符输入（回显）
+- `getch_console()` - 读取控制台字符（与图形窗口 getch 区分）
 
 ### 鼠标输入
 
@@ -350,13 +352,13 @@ int main() {
 ### 延时函数
 
 - `delay(int ms)` - 毫秒延时
-- `sleep(int ms)` - 毫秒睡眠
+- `delay_ms(long ms)` - EGE 毫秒延时
 
 ---
 
 ## 控制台 (console)
 
-控制台模块提供控制台输入输出功能。
+EGE 提供 getch_console/kbhit_console；下面 printf/puts/scanf/fgets 是 C/C++ 标准库的控制台接口，需要相应标准头。
 
 ### 控制台输出
 
@@ -372,7 +374,7 @@ int main() {
 
 ## 数学 (math)
 
-数学模块提供常用数学计算函数。
+下面的 sin/cos/tan/abs/sqrt/pow 属于 C/C++ 标准库函数，需相应标准头，不属于 EGE 专有 API。
 
 ### 三角函数
 
@@ -390,14 +392,14 @@ int main() {
 
 ## 随机数 (rand)
 
-随机数模块提供随机数生成功能。
+随机数模块提供 EGE 随机数生成；标准库 rand/srand 是另一套接口。
 
 ### 随机数生成
 
 - `randomize()` - 初始化随机数种子
-- `random(int x)` - 生成 0 到 x-1 的随机数
-- `rand()` - 生成随机数
-- `srand(unsigned int seed)` - 设置随机数种子
+- `random(unsigned int n = 0)` - n > 0 时返回 0 到 n-1 的值；n=0 返回原始 32 位随机数
+- `randomize(unsigned int seed)` - 设置可复现的 EGE 随机种子
+- `randomf()` - 返回 [0, 1) 的浮点随机数
 
 ---
 
@@ -407,8 +409,7 @@ int main() {
 
 ### 音频播放
 
-- `ege_enable_music(bool enable)` - 启用/禁用音乐功能
-- `music(LPCSTR filename)` - 播放音乐文件
+- `ege::MUSIC` 类：使用 OpenFile、Play、Close 等公开成员；具体签名及支持格式以头文件及平台后端为准。
 
 ---
 
@@ -421,13 +422,16 @@ int main() {
 
 ### 按键常量
 
-- `VK_SPACE`, `VK_ENTER`, `VK_ESCAPE`, `VK_UP`, `VK_DOWN`, `VK_LEFT`, `VK_RIGHT`
-- `VK_F1` ~ `VK_F12`, `VK_SHIFT`, `VK_CTRL`, `VK_ALT`
+- `ege::key_space`, `ege::key_enter`, `ege::key_esc`, `ege::key_up`, `ege::key_down`, `ege::key_left`, `ege::key_right`
+- `ege::key_shift`, `ege::key_control`, `ege::key_menu`；其余按键查阅头文件。Windows VK_* 不是原生三平台公共常量。
 
 ### 鼠标常量
 
-- `MOUSEMOVE`, `MOUSEDOWN`, `MOUSEUP`, `MOUSEDRAG`
-- `LEFT_BUTTON`, `RIGHT_BUTTON`, `MIDDLE_BUTTON`
+- `ege::mouse_msg_move`, `ege::mouse_msg_down`, `ege::mouse_msg_up`, `ege::mouse_msg_wheel`；使用 mouse_msg 成员方法判定事件类型和按键。
+
+### 平台专属句柄
+
+Windows getHDC/getHInstance 返回 Win32 句柄；原生非 Windows 返回空。macOS getHWnd 兼容返回值仅是 opaque native identity，不可传给 Windows API，不由调用者释放。INIT_CHILD 仅 Windows。
 
 ### 窗口初始化标志
 
@@ -440,7 +444,7 @@ int main() {
 ### 版本信息
 
 - `EGE_VERSION` - EGE 版本号
-- `getversion()` - 获取版本信息
+- `getGraphicsVer()` - 获取版本信息
 
 ### 调试辅助
 

@@ -3,3 +3,6 @@ build/
 temp/
 dist/
 ege-installer/
+
+__pycache__/
+*.pyc

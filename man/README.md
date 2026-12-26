@@ -1,6 +1,7 @@
-# EGE（Easy Graphics Engine）
+# EGE（Easy Graphics Engine）历史手册索引
 
 > **原作者**：misakamm
+> HTML 手册保留历史版本教学内容；26.12 原生安装与支持矩阵见 [新版安装说明](../doc/Installation-26.12.md)，历史版本资料统一见 [历史文档索引](../doc/Historical-docs.md)。不把旧编译器路径、Wine 或 Win32 API 当作当前通用要求。
 
 | 相关网站 | 网址 |
 | --- | --- |
@@ -19,19 +20,11 @@
 | EGE Installer | <https://github.com/x-ege/ege-installer/releases> |
 | 百度网盘 | <https://pan.baidu.com/s/1qWxAgeK> |
 
-## 支持的开发环境
+## 版本与工具链分流
 
-| 编译器/IDE | 版本支持 | 备注 |
-|---|---|---|
-| Visual Studio | 2017 ~ 2026 | **推荐**，VS2017+ 使用统一 MSVC 静态库 |
-| CLion | 支持 | **推荐**，可配合 [XEGE Creator 插件](https://plugins.jetbrains.com/plugin/28785-xege-creator)使用 |
-| VS Code | 支持 | **推荐**，可配合 [EGE 插件](https://marketplace.visualstudio.com/items?itemName=wysaid.ege)使用 |
-| 小熊猫 C++ | 支持 | **推荐**，已内置 EGE，下载即可用 |
-| Code::Blocks | 支持 | 已测试 25.03 |
-| MinGW / MinGW-w64 | 支持 | 支持 32/64 位 |
-| Dev-C++ | 支持 | 已测试 5.11 |
-
-在 Linux 和 macOS 上，EGE 支持基于 MinGW-W64 的交叉编译环境（需 Wine 运行）。
+- 26.12：Windows x86/x64 使用 MSVC v142 14.29.30133+ 或准确匹配的 64 位 MinGW-w64；macOS 11+ arm64/x86_64、Linux x86_64 使用原生工具链。Linux Cairo/Xlib backend 运行于 X11/XWayland。
+- VS2010、VS2017、Dev-C++、32 位 MinGW 及旧的 Wine 交叉编译教程属于历史路径，保持 [25.11 旧版 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0) 及对应说明。不同版本头文件和库不得混装。
+- 不将原生非 Windows 兼容类型 (HWND、HDC 等) 当作 Win32 API。
 
 ## IDE 插件
 
@@ -52,13 +45,13 @@ git clone https://github.com/x-ege/xege --recursive
 
 EGE 项目是一个 CMake 项目，使用标准的 CMake 构建方式即可编译。
 
-对于新手来说，可以参考如下步骤：
+以下是历史 Windows 示例步骤；原生三平台请优先按新版 CMake 安装说明配置：
 
 1. 下载安装 [CMake](https://cmake.org)
 2. 推荐安装 Visual Studio 2022 或以上版本以获得最好的体验
 3. 启动 `cmake-gui.exe`，选择源码目录和编译目录，点击 `Configure` → `Generate` → `Open Project`，然后在 Visual Studio 中编译即可
 
-## 库教程和文档目录（本文档对应 EGE 版本: 25.11）
+## 历史库教程和文档目录（保留旧版内容，非 26.12 完整 API 规范）
 
 * [基本说明](https://xege.org/manual/intro/index.htm)
 * [图形库安装说明](https://xege.org/manual/setup/index.htm)

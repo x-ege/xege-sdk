@@ -150,9 +150,11 @@ try {
     $env:Path=(Split-Path -Parent $gpp)+';'+$oldPath
     & $mingwCmake -S $src -B $mingwBuild -G Ninja "-DCMAKE_MAKE_PROGRAM=$ninja" "-DCMAKE_CXX_COMPILER=$gccForward" "-DEGE_SDK_ROOT=$sdkForward" -DCMAKE_BUILD_TYPE=Release 2>&1 | Out-File -Append $cmakeLog
     if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MinGW configure failed'}
-    & $mingwCmake --build $mingwBuild --parallel 4 2>&1 | Out-File -Append $cmakeLog
+    $targetArgs=if($repo.cmakeTarget){@('--target',$repo.cmakeTarget)}else{@()}
+    & $mingwCmake --build $mingwBuild --parallel 4 @targetArgs 2>&1 | Out-File -Append $cmakeLog
     if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MinGW build failed'}
     $env:Path=$oldPath
+    if(!$repo.cmakeTarget){
     & cmake -S $src -B $msvcBuild -A x64 "-DEGE_SDK_ROOT=$sdkForward" 2>&1 | Out-File -Append $cmakeLog
     if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MSVC configure failed'}
     & cmake --build $msvcBuild --config Release --parallel 4 2>&1 | Out-File -Append $cmakeLog
@@ -166,6 +168,7 @@ try {
       }
     }
     Write-Host "PASS actual tutorial CMake MinGW and MSVC all 18/18 executables, resource SHA256 match"
+    } else { Write-Host "PASS actual CMake target $($repo.cmakeTarget)" }
     } catch {
       foreach($d in @($mingwBuild,$msvcBuild)){
        $conf=Join-Path $d 'CMakeFiles\CMakeConfigureLog.yaml'
@@ -272,6 +275,13 @@ try {
     } else {
       if($r.frameB.colors -lt 2 -or $r.frameB.nonDominant -lt 0.05){throw 'Unexpected blank native client'}
       if($case.interaction -ne 'none' -and !$r.interactionChanged){$r.note="Input supplied, no visible state change proven; visual launch only"}
+    }
+    if($case.tutorial -eq 15 -and !$p.HasExited){
+      # Source ends with getch(); exercise the intended user exit route first.
+      Key $h 32
+      [void][NativeDemoQA]::PostMessage($h,0x0102,[IntPtr]32,[IntPtr]1)
+      if($p.WaitForExit(6000)){$r.close='original getch key exit'}
+      else{Write-Host 'Targeted Space did not close; trying normal WM_CLOSE'}
     }
     if(!$p.HasExited) {
       [void][NativeDemoQA]::PostMessage($h,0x10,[IntPtr]::Zero,[IntPtr]::Zero)

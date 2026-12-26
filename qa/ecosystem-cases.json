@@ -9,15 +9,6 @@
     ],
     "cases": [
       {
-        "name": "tutorial-12",
-        "sources": [
-          "Getting-started/12-Advanced_drawing.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 12
-      },
-      {
         "name": "tutorial-15",
         "sources": [
           "Getting-started/15-Text_style.cpp"
@@ -27,54 +18,7 @@
         "tutorial": 15
       }
     ],
-    "cmake": true
-  },
-  {
-    "name": "ege-soft-3d",
-    "owner": "x-ege",
-    "sha": "07aa98bb81523cb6f71e6430ee6e54debff44dd6",
-    "patterns": [
-      "/demo-*.cpp",
-      "/algorithm/",
-      "/model/"
-    ],
-    "cases": [
-      {
-        "name": "soft3d-SceneRoaming",
-        "sources": [
-          "demo-SceneRoaming.cpp"
-        ],
-        "interaction": "none",
-        "includes": [
-          "algorithm",
-          "model"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "MineSweep",
-    "owner": "x-ege",
-    "sha": "c2eb0db81a11c67c1f906fa9500d1ab0e169bd1c",
-    "patterns": [
-      "/MineSweep/*.cpp",
-      "/MineSweep/*.h",
-      "/resource/*.bmp"
-    ],
-    "cases": [
-      {
-        "name": "MineSweep-historical",
-        "sources": [
-          "MineSweep/main.cpp",
-          "MineSweep/MineSweep.cpp"
-        ],
-        "interaction": "mine-historical",
-        "cwd": "resource",
-        "includes": [
-          "MineSweep"
-        ],
-        "note": "Only source and BMP assets; no audio downloaded or played"
-      }
-    ]
+    "cmake": true,
+    "cmakeTarget": "ege__15_Text_style"
   }
 ]

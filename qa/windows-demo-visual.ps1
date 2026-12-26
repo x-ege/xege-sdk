@@ -3,7 +3,8 @@ param(
  [Parameter(Mandatory=$true)][string]$BinDir,
  [Parameter(Mandatory=$true)][string]$DemoDir,
  [Parameter(Mandatory=$true)][string]$EvidenceDir,
- [string[]]$Only
+ [string[]]$Only,
+ [ValidateRange(1,5)][int]$Repeat=1
 )
 $ErrorActionPreference='Stop'
 if (!$env:GITHUB_ACTIONS -or !$env:RUNNER_TEMP) { throw 'Disposable hosted Windows runner required' }
@@ -111,9 +112,13 @@ function Key([IntPtr]$h,[int]$vk) {
 $exeNames=@(Get-ChildItem -LiteralPath $bin -Filter '*.exe' -File | Sort-Object Name)
 if ($exeNames.Count -lt 30) {throw "Expected compiled demo artifact, only $($exeNames.Count) executables"}
 if ($Only) { $exeNames=@($exeNames | Where-Object {$_.BaseName -in $Only}); if($exeNames.Count -ne $Only.Count){throw "Requested demo artifact missing"} }
+$exeNames=$exeNames*$Repeat
+$attemptIndex=0
 foreach($exe in $exeNames) {
  $name=$exe.BaseName
- $r=[ordered]@{name=$name;status='FAIL';reason='';title='';pid=0;windowClass='';frameA=$null;frameB=$null;animationExpected=($name -in $dynamic);animated=$null;resize='not requested';close='not started';exitCode=$null}
+ $attemptIndex++
+ $label=if($Repeat -gt 1){"$name-$attemptIndex"}else{$name}
+ $r=[ordered]@{name=$label;status='FAIL';reason='';title='';pid=0;windowClass='';frameA=$null;frameB=$null;animationExpected=($name -in $dynamic);animated=$null;resize='not requested';close='not started';closeMs=$null;timeoutState='';exitCode=$null}
  if($skip.ContainsKey($name)){$r.status='SKIP';$r.reason=$skip[$name];$results.Add([pscustomobject]$r);continue}
  $p=$null;$h=[IntPtr]::Zero
  try {
@@ -140,22 +145,22 @@ foreach($exe in $exeNames) {
     }
     Start-Sleep -Milliseconds 800
   }
-  $r.frameA=Capture $h "$name-a"
+  $r.frameA=Capture $h "$label-a"
   if($name -eq 'graph_5star' -and $r.frameA.colors -lt 2) {
     # Confirm two genuinely nonblank render frames before calling it animation.
     for($attempt=0;$attempt -lt 3 -and $r.frameA.colors -lt 2;$attempt++) {
       Start-Sleep -Milliseconds 600
-      $r.frameA=Capture $h "$name-a"
+      $r.frameA=Capture $h "$label-a"
     }
     if($r.frameA.colors -lt 2) {throw 'First animation frame remained blank'}
   }
   Start-Sleep -Milliseconds 1500
-  $r.frameB=Capture $h "$name-b"
+  $r.frameB=Capture $h "$label-b"
   $r.animated=($r.frameA.sampleHash -ne $r.frameB.sampleHash)
   # If intro/loading is blank, allow one bounded extra frame for initial render.
   if ($r.frameB.colors -lt 2 -or $r.frameB.nonDominant -lt 0.05) {
     Start-Sleep -Milliseconds 2000
-    $r.frameB=Capture $h "$name-b"
+    $r.frameB=Capture $h "$label-b"
     $r.animated=($r.frameA.sampleHash -ne $r.frameB.sampleHash)
   }
   if ($r.frameB.colors -lt 2 -or $r.frameB.nonDominant -lt 0.05) {throw 'Visible frame is blank or near-uniform'}
@@ -165,15 +170,23 @@ foreach($exe in $exeNames) {
       $wr=[NativeDemoQA+Rect]::new();[void][NativeDemoQA]::GetWindowRect($h,[ref]$wr)
       $ok=[NativeDemoQA]::SetWindowPos($h,[IntPtr]::Zero,0,0,($wr.right-$wr.left+40),($wr.bottom-$wr.top+30),0x0002 -bor 0x0004 -bor 0x0010)
       Start-Sleep -Milliseconds 500
-      $resized=Capture $h "$name-resized"
+      $resized=Capture $h "$label-resized"
       $r.resize=if($ok -and ($resized.width -ne $r.frameB.width -or $resized.height -ne $r.frameB.height) -and $resized.colors -ge 2){"PASS: $($resized.width)x$($resized.height)"}else{"FAIL: resize did not render changed-size client"}
       if ($r.resize -like 'FAIL*') {throw $r.resize}
     }
   }
   # Only send WM_CLOSE to verified owned process window. If a demo ignores it
   # while waiting for keyboard input, send ESC/ENTER to the same window.
+  $closeWatch=[Diagnostics.Stopwatch]::StartNew()
   if ([NativeDemoQA]::IsWindow($h)) {[void][NativeDemoQA]::PostMessage($h,0x10,[IntPtr]::Zero,[IntPtr]::Zero)}
-  if (!$p.WaitForExit(4000)) {
+  if ($Repeat -gt 1) {
+    if (!$p.WaitForExit(8000)) {
+      $r.closeMs=$closeWatch.ElapsedMilliseconds
+      $r.timeoutState="owned HWND exists=$([NativeDemoQA]::IsWindow($h)), visible=$([NativeDemoQA]::IsWindowVisible($h)), process alive=$(!$p.HasExited)"
+      throw "Normal WM_CLOSE exceeded 8s; $($r.timeoutState)"
+    }
+    $r.close='WM_CLOSE'
+  } elseif (!$p.WaitForExit(4000)) {
      Write-Host "After WM_CLOSE: owned window exists=$([NativeDemoQA]::IsWindow($h)), visible=$([NativeDemoQA]::IsWindowVisible($h)), process alive=$(!$p.HasExited)"
      if ($name -eq 'graph_5star' -and [NativeDemoQA]::IsWindow($h)) {
        # Normal system close path, still directed to the exact owned HWND.
@@ -187,6 +200,7 @@ foreach($exe in $exeNames) {
      $r.close='targeted close then key'
      }
   } else {$r.close='WM_CLOSE'}
+  $r.closeMs=$closeWatch.ElapsedMilliseconds
   $r.exitCode=$p.ExitCode
   if ($p.ExitCode -ne 0) {throw "Demo exit code $($p.ExitCode)"}
   if ($name -eq 'graph_5star' -and !$r.animated) {throw 'Two nonblank star frames did not change'}
@@ -205,7 +219,7 @@ foreach($exe in $exeNames) {
    $r.exitCode=$p.ExitCode
   }
   $results.Add([pscustomobject]$r)
-  Write-Host "$name $($r.status): $($r.reason); colors=$($r.frameB.colors), animated=$($r.animated), close=$($r.close), exit=$($r.exitCode)"
+  Write-Host "$label $($r.status): $($r.reason); colors=$($r.frameB.colors), animated=$($r.animated), close=$($r.close), closeMs=$($r.closeMs), exit=$($r.exitCode)"
  }
 }
 # Contact sheet includes all captured client frames, even failed ones.

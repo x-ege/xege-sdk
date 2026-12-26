@@ -94,6 +94,62 @@ class SDKTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"SHA-256 mismatch"):
             sdk.import_zip(self.archive,"b"*64,COMMIT,self.root)
         self.assertEqual((self.root/"version.txt").read_text(),"25.11.0\n")
+    def dev_zip(self, marker):
+        archive=self.base/"dev.zip"
+        with zipfile.ZipFile(self.archive) as original, zipfile.ZipFile(archive,"w") as z:
+            for item in original.infolist():
+                name=item.filename.replace("ege-26.12.0", "ege-"+marker)
+                data=original.read(item)
+                if name.endswith("/version.txt"):
+                    data=(marker+"\n").encode()
+                z.writestr(name,data)
+        return archive
+
+    def test_exact_master_dev_archive_normalizes_metadata_only(self):
+        marker="26.12-dev-"+COMMIT[:7]
+        archive=self.dev_zip(marker)
+        sdk.import_zip(archive,sdk.digest(archive),COMMIT,self.root,allow_dev_candidate=True)
+        m=sdk.verify_tree(self.root)
+        self.assertEqual(m["source_archive_version"],marker)
+        self.assertIs(m["candidate_only"],True)
+        self.assertEqual(m["archive_sha256"],sdk.digest(archive))
+        self.assertEqual((self.root/"version.txt").read_text(),"26.12.0\n")
+        with zipfile.ZipFile(archive) as z:
+            self.assertEqual((self.root/"source/xege-26.12.0-source.tar.gz").read_bytes(),
+                             z.read(f"ege-{marker}/source/xege-{marker}-source.tar.gz"))
+            for path in sdk.REQUIRED:
+                self.assertEqual((self.root/path).read_bytes(),z.read(f"ege-{marker}/{path}"))
+
+    def test_unrelated_master_dev_marker_rejected(self):
+        archive=self.dev_zip("26.12-dev-bbbbbbb")
+        with self.assertRaisesRegex(ValueError,"archive version mismatch"):
+            sdk.import_zip(archive,sdk.digest(archive),COMMIT,self.root,allow_dev_candidate=True)
+        self.assertFalse((self.root/sdk.MANIFEST).exists())
+
+    def test_master_dev_requires_opt_in(self):
+        archive=self.dev_zip("26.12-dev-"+COMMIT[:7])
+        with self.assertRaisesRegex(ValueError,"explicit opt-in"):
+            sdk.import_zip(archive,sdk.digest(archive),COMMIT,self.root)
+        self.assertFalse((self.root/sdk.MANIFEST).exists())
+
+    def test_arbitrary_dev_marker_rejected(self):
+        archive=self.dev_zip("26.12-rc1")
+        with self.assertRaisesRegex(ValueError,"archive version mismatch"):
+            sdk.import_zip(archive,sdk.digest(archive),COMMIT,self.root,allow_dev_candidate=True)
+        self.assertFalse((self.root/sdk.MANIFEST).exists())
+
+    def test_dev_candidate_wrong_hash_rejected(self):
+        archive=self.dev_zip("26.12-dev-"+COMMIT[:7])
+        with self.assertRaisesRegex(ValueError,"SHA-256 mismatch"):
+            sdk.import_zip(archive,"b"*64,COMMIT,self.root,allow_dev_candidate=True)
+        self.assertFalse((self.root/sdk.MANIFEST).exists())
+
+    def test_dev_full_source_commit_mismatch_rejected(self):
+        archive=self.dev_zip("26.12-dev-"+COMMIT[:7])
+        with self.assertRaisesRegex(ValueError,"source commit"):
+            sdk.import_zip(archive,sdk.digest(archive),COMMIT[:7]+"b"*33,self.root,allow_dev_candidate=True)
+        self.assertFalse((self.root/sdk.MANIFEST).exists())
+
     def test_wrong_source_no_write(self):
         with self.assertRaisesRegex(ValueError,"source commit"):
             sdk.import_zip(self.archive,sdk.digest(self.archive),"b"*40,self.root)

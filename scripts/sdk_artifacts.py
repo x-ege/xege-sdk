@@ -128,7 +128,7 @@ def safe_zip_extract(source, dest):
     return children[0]
 
 
-def check_legal_payload(root, commit):
+def check_legal_payload(root, commit, package_version=VERSION):
     license_path=root/"LICENSE"
     require(license_path.is_file() and "GNU LESSER GENERAL PUBLIC LICENSE" in license_path.read_text(encoding="utf-8")
             and "Version 2.1" in license_path.read_text(encoding="utf-8"), "missing LGPL-2.1 license text")
@@ -137,7 +137,7 @@ def check_legal_payload(root, commit):
     for name in ("ccap-MIT.txt","stb-MIT-or-public-domain.txt","sdefl-sinfl-MIT-or-public-domain.txt","AGPL-3.0.txt"):
         f=root/"licenses"/name
         require(f.is_file() and f.stat().st_size>0, f"missing third-party license text: {name}")
-    source=root/"source"/f"xege-{VERSION}-source.tar.gz"
+    source=root/"source"/f"xege-{package_version}-source.tar.gz"
     require(source.is_file() and source.stat().st_size>0, "missing corresponding source archive")
     # Inspect without extracting or following links. The source tree may contain
     # benign git-tracked symlinks, but links must stay inside its root.
@@ -198,7 +198,7 @@ def check_toolchains(root):
                 f"unknown ABI profile for {name}")
 
 
-def check_payload(root, commit):
+def check_payload(root, commit, package_version=VERSION):
     require(HEX40.fullmatch(commit), "source commit must be a full lowercase Git SHA")
     for item in PAYLOAD:
         require((root/item).exists(), f"missing package path: {item}")
@@ -208,8 +208,8 @@ def check_payload(root, commit):
     # uninitialized pinned source. '+' (mismatch) and 'U' (conflict) are rejected.
     require(submodules and all(re.fullmatch(r"[ -][0-9a-f]{40}\s+\S+(?:\s+.*)?", line) for line in submodules), "invalid source-submodules provenance")
     require(any(re.match(r"[ -][0-9a-f]{40}\s+3rdparty/ccap(?:\s|$)", line) for line in submodules), "missing pinned ccap submodule provenance")
-    require((root/"version.txt").read_text().strip()==VERSION, "archive version mismatch")
-    check_legal_payload(root,commit)
+    require((root/"version.txt").read_text().strip()==package_version, "archive version mismatch")
+    check_legal_payload(root,commit,package_version)
     check_toolchains(root)
     for file in ("ege.h", "ege.zh_CN.h"):
         header=(root/"include"/file).read_text(encoding="utf-8-sig")
@@ -260,6 +260,11 @@ def file_hashes(root):
 def verify_tree(root):
     m=json.loads((root/MANIFEST).read_text())
     require(m.get("version")==VERSION and HEX64.fullmatch(m.get("archive_sha256", "")), "invalid provenance manifest")
+    if "source_archive_version" in m:
+        dev_base=VERSION[:-2] if VERSION.endswith(".0") else VERSION
+        require(m.get("candidate_only") is True and
+                m["source_archive_version"]==f"{dev_base}-dev-{m['source_commit'][:7]}",
+                "invalid dev candidate provenance")
     check_payload(root,m.get("source_commit", ""))
     check_components(root,m["source_commit"])
     # Prevent stale binaries, even if a user copied over a previously checked SDK.
@@ -282,7 +287,7 @@ def verify_tree(root):
     return m
 
 
-def import_zip(archive, sha, commit, root):
+def import_zip(archive, sha, commit, root, allow_dev_candidate=False):
     require(HEX64.fullmatch(sha),"archive SHA-256 must be a full lowercase hex digest")
     require(digest(archive)==sha,"archive SHA-256 mismatch")
     # Make no SDK modifications until all validation is complete.
@@ -294,7 +299,18 @@ def import_zip(archive, sha, commit, root):
         src=safe_zip_extract(archive,extracted)
         # Current core optionally emits VS2019/VS2022 raw toolchain directories.
         # Canonical SDK only carries supported artifacts, with no old-version fallback.
-        check_payload(src,commit)
+        # An artifact-only master push uses the public header version without
+        # a zero patch and a commit-specific dev suffix. Verify that exact
+        # suffix before normalizing only the SDK's display version and the
+        # corresponding-source archive filename. Original archive SHA and
+        # full source commit remain unchanged; no binary is relabeled.
+        require(HEX40.fullmatch(commit), "source commit must be a full lowercase Git SHA")
+        input_version=(src/"version.txt").read_text().strip()
+        dev_base=VERSION[:-2] if VERSION.endswith(".0") else VERSION
+        expected_dev=f"{dev_base}-dev-{commit[:7]}"
+        require(input_version == VERSION or (allow_dev_candidate and input_version == expected_dev),
+                "archive version mismatch (exact master dev candidate requires explicit opt-in)")
+        check_payload(src,commit,input_version)
         check_components(src,commit)
         staged=tmp/"staged"; staged.mkdir()
         for item in PAYLOAD:
@@ -305,7 +321,15 @@ def import_zip(archive, sha, commit, root):
             elif (src/item).is_dir(): shutil.copytree(src/item,staged/item)
             else: shutil.copy2(src/item,staged/item)
         if (src/COMPONENTS).is_file(): shutil.copy2(src/COMPONENTS,staged/COMPONENTS)
+        if input_version != VERSION:
+            (staged/"version.txt").write_text(VERSION+"\n")
+            original=staged/"source"/f"xege-{input_version}-source.tar.gz"
+            canonical=staged/"source"/f"xege-{VERSION}-source.tar.gz"
+            require(not canonical.exists(), "ambiguous corresponding source archive")
+            original.rename(canonical)
         manifest={"version":VERSION,"source_commit":commit,"archive_sha256":sha,"files":file_hashes(staged)}
+        if input_version != VERSION:
+            manifest.update(source_archive_version=input_version, candidate_only=True)
         (staged/MANIFEST).write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
         verify_tree(staged)
         backup=tmp/"backup"; backup.mkdir()
@@ -349,11 +373,13 @@ def main():
     imp.add_argument("--archive",type=Path,required=True,help="local verified merged ZIP from the pinned core commit")
     imp.add_argument("--sha256",required=True)
     imp.add_argument("--source-commit",required=True)
+    imp.add_argument("--allow-dev-candidate", action="store_true",
+                     help="accept exact master push dev marker for candidate packaging only")
     sub.add_parser("verify")
     stage=sub.add_parser("stage-windows"); stage.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     try:
-        if args.command=="import": import_zip(args.archive,args.sha256,args.source_commit,args.sdk_root)
+        if args.command=="import": import_zip(args.archive,args.sha256,args.source_commit,args.sdk_root,args.allow_dev_candidate)
         elif args.command=="verify":
             m=verify_tree(args.sdk_root); print(f"Verified SDK {VERSION} from core {m['source_commit']}")
         else: stage_windows(args.sdk_root,args.output)

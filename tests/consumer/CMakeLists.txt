@@ -45,6 +45,12 @@ if(APPLE OR (CMAKE_SYSTEM_NAME STREQUAL "Linux"))
     set_tests_properties(sdk-stroke-degenerate-bevel-crop PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
 endif()
 
+# Public ellipse-family contract, exact source from the imported core revision.
+add_executable(sdk_ellipse_contract ellipse_contract_test.cpp)
+target_link_libraries(sdk_ellipse_contract PRIVATE EGE::EGE)
+add_test(NAME sdk-ellipse-contract COMMAND sdk_ellipse_contract)
+set_tests_properties(sdk-ellipse-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
+
 # Opt in on a real Windows/macOS desktop or Linux X11/Xvfb session. Failure
 # to observe a desktop is a failed check, not a claimed GUI pass.
 option(EGE_SDK_ENABLE_WINDOW_TESTS "Run actual native window/callback reinitialization contract" OFF)
@@ -62,4 +68,17 @@ if(EGE_SDK_ENABLE_WINDOW_TESTS)
     target_link_libraries(sdk_public_reinitialize_window PRIVATE EGE::EGE)
     add_test(NAME sdk-public-reinitialize-window COMMAND sdk_public_reinitialize_window)
     set_tests_properties(sdk-public-reinitialize-window PROPERTIES RUN_SERIAL TRUE TIMEOUT 20)
+endif()
+
+# Observe actual presented pixels via a separate X11 connection.
+if(EGE_SDK_ENABLE_WINDOW_TESTS AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(PkgConfig REQUIRED)
+    pkg_check_modules(SDK_X11 REQUIRED IMPORTED_TARGET x11)
+    add_executable(sdk_linux_public_ellipse_window linux_public_ellipse_window.cpp)
+    target_compile_features(sdk_linux_public_ellipse_window PRIVATE cxx_std_17)
+    target_link_libraries(sdk_linux_public_ellipse_window PRIVATE EGE::EGE PkgConfig::SDK_X11)
+    target_compile_definitions(sdk_linux_public_ellipse_window PRIVATE
+        EGE_TEST_ARTIFACT_DIR="${CMAKE_CURRENT_BINARY_DIR}/ellipse-evidence")
+    add_test(NAME sdk-linux-public-ellipse-window COMMAND sdk_linux_public_ellipse_window)
+    set_tests_properties(sdk-linux-public-ellipse-window PROPERTIES RUN_SERIAL TRUE TIMEOUT 20)
 endif()

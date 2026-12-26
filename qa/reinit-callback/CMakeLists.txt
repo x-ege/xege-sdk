@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(reinit_callback LANGUAGES CXX)
+include("${EGE_SDK_DIR}/cmake/EgeSDK.cmake")
+add_executable(reinit_callback reinit.cpp)
+target_link_libraries(reinit_callback PRIVATE EGE::EGE)
+target_compile_features(reinit_callback PRIVATE cxx_std_17)

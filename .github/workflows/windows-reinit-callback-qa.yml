@@ -1,0 +1,49 @@
+name: XEGE Win32 reinitialize from control callback QA
+on:
+  push:
+    branches: [qa/26.12-win32-reinit-callback]
+permissions:
+  contents: read
+jobs:
+  callback:
+    runs-on: windows-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact frozen SDK
+        shell: pwsh
+        run: |
+          $base='1a12b36cf2eeea819b7705922918a99ea1c9840a'
+          if ((git rev-parse HEAD^) -ne $base) {throw 'Unexpected SDK base'}
+          if ((Get-Content source-commit.txt -Raw).Trim() -ne 'c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e') {throw 'Unexpected core'}
+          python scripts/sdk_artifacts.py verify
+      - name: Native MSVC build and bounded real-window callback
+        shell: pwsh
+        run: |
+          $build=Join-Path $env:RUNNER_TEMP 'reinit-callback'
+          New-Item -ItemType Directory qa-evidence -Force | Out-Null
+          cmake -S qa/reinit-callback -B $build -A x64 "-DEGE_SDK_DIR=$pwd" 
+          if ($LASTEXITCODE) {throw 'configure failed'}
+          cmake --build $build --config Release --parallel 2
+          if ($LASTEXITCODE) {throw 'build failed'}
+          $stdout=Join-Path $pwd 'qa-evidence/callback.log'
+          $stderr=Join-Path $pwd 'qa-evidence/callback-stderr.log'
+          $p=Start-Process -FilePath "$build/Release/reinit_callback.exe" -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr 
+          if (!$p.WaitForExit(8000)) {
+            Get-Content $stdout
+            $p.Kill()
+            [void]$p.WaitForExit(2000)
+            throw 'Owned test process watchdog expired: stage markers above'
+          }
+          Get-Content $stdout
+          if($p.ExitCode -ne 0) {throw "Unexpected exit code $($p.ExitCode)"}
+          if (!(Select-String -LiteralPath $stdout -SimpleMatch 'normal-exit')) {throw 'No final marker'}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: win32-reinit-callback-c61b0e2
+          path: qa-evidence/
+          retention-days: 14

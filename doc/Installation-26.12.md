@@ -7,7 +7,7 @@
 | 目标 | 工具链与最低要求 | 预编译库 |
 |---|---|---|
 | Windows x64 / x86 | MSVC v142 14.29.30133+（VS2019 16.11，MSVC 19.29+；推荐 VS2022/VS2026）。实际链接器不可低于 14.29.30133；使用对应 Debug/Release DLL CRT（/MDd、/MD） | `lib/msvc/{x86,x64}/{graphics.lib,graphicsd.lib}` |
-| Windows x64 | 64 位 MinGW-w64；确认实际 GCC 版本、CRT 及线程/异常模型与构建记录相匹配，不同发行版的静态库不可随意互换 | `lib/mingw64/libgraphics.a`；`lib/redpanda`（GCC 11.4.0）、`lib/clion`（13.1.0）、`lib/codeblocks`（14.2.0），并须核对实际 CRT/线程/异常模型 |
+| Windows x64 | 64 位 MinGW-w64；确认实际 GCC 版本、CRT 及线程/异常模型与构建记录相匹配，不同发行版的静态库不可随意互换；RedPanda/CLion/CodeBlocks 专用库均为 POSIX/MSVCRT/SEH | `lib/mingw64/libgraphics.a`；`lib/redpanda`（GCC 11.4.0）、`lib/clion`（13.1.0）、`lib/codeblocks`（14.2.0），并须核对实际 CRT/线程/异常模型 |
 | Linux → Windows x64 | 显式指定 Windows MinGW 交叉工具链与相应库；产物仍是 Windows PE，而不是 Linux 原生程序 | `lib/mingw-w64-debian/libgraphics.a` |
 | macOS | macOS 11+，AppleClang；arm64 和 x86_64 | `lib/macOS/libgraphics.a` (universal Mach-O) |
 | Linux | x86_64，GCC/Clang，开发依赖 Cairo、Xlib、pkg-config、Threads；运行于 X11 或 XWayland | `lib/linux/x86_64/libgraphics.a` (ELF) |

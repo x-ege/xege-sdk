@@ -60,7 +60,7 @@ def create_zip(path, invalid=None):
                 entry=tarfile.TarInfo("xege-source/"+name); entry.size=len(data); t.addfile(entry,io.BytesIO(data))
         z.writestr("ege-26.12.0/source/xege-26.12.0-source.tar.gz",source.getvalue())
         for variant in sdk.MINGW:
-            profile={"compiler_version":sdk.FIXED_COMPILERS.get(variant,"15.2.0"),"target":"x86_64-w64-mingw32",
+            profile={"compiler_version":sdk.FIXED_COMPILERS.get(variant,"13-win32" if variant=="mingw-w64-debian" else "15.2.0"),"target":"x86_64-w64-mingw32",
                 "thread_model":"posix","crt":"msvcrt","exception_model":"seh","mingw_w64_version":"12","compiler_verbose":"Synthetic test profile","source_archive_sha256":"c"*64}
             z.writestr(f"ege-26.12.0/lib/{variant}/toolchain.json",json.dumps(profile))
             z.writestr(f"ege-26.12.0/lib/{variant}/compiler-version.txt",profile["compiler_version"]+"\n")

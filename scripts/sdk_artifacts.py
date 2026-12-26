@@ -179,7 +179,8 @@ def check_toolchains(root):
         directory=root/"lib"/name
         profile=json.loads((directory/"toolchain.json").read_text())
         version=profile.get("compiler_version","")
-        require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",version), f"invalid compiler version: {name}")
+        version_pattern=r"[0-9]+(?:\.[0-9]+){0,2}-(?:win32|posix)" if name=="mingw-w64-debian" else r"[0-9]+\.[0-9]+\.[0-9]+"
+        require(re.fullmatch(version_pattern,version) or (name=="mingw-w64-debian" and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+",version)), f"invalid compiler version: {name}")
         require((directory/"compiler-version.txt").read_text().strip()==version, f"compiler metadata mismatch: {name}")
         if name in FIXED_COMPILERS:
             require(version==FIXED_COMPILERS[name], f"wrong compiler for {name}: expected {FIXED_COMPILERS[name]}, got {version}")

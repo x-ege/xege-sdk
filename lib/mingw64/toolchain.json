@@ -1,0 +1,10 @@
+{
+  "compiler_version": "16.2.0",
+  "target": "x86_64-w64-mingw32",
+  "thread_model": "posix",
+  "crt": "msvcrt",
+  "exception_model": "seh",
+  "mingw_w64_version": "15.0",
+  "compiler_verbose": "Using built-in specs.\nCOLLECT_GCC=g++\nCOLLECT_LTO_WRAPPER=D:/a/_temp/msys64/mingw64/bin/../lib/gcc/x86_64-w64-mingw32/16.2.0/lto-wrapper.exe\nTarget: x86_64-w64-mingw32\nConfigured with: ../gcc-16.2.0/configure --prefix=/mingw64 --with-sysroot=/mingw64 --with-build-sysroot=D:/M/msys64/mingw64 --with-local-prefix=/local --with-native-system-header-dir=/include --libexecdir=/mingw64/lib --enable-bootstrap --enable-checking=release --with-arch=nocona --with-tune=generic --enable-mingw-wildcard --enable-languages=c,c++,lto --enable-threads=posix --enable-tls --enable-fully-dynamic-string --enable-libstdcxx-time --disable-libstdcxx-pch --enable-libgomp --disable-libssp --disable-multilib --disable-rpath --disable-win32-registry --disable-nls --disable-werror --disable-symvers --with-system-zlib --with-isl --with-pkgversion='Rev8, Built by MSYS2 project' --with-bugurl=https://github.com/msys2/MINGW-packages/issues --disable-libstdcxx-debug\nThread model: posix\nSupported LTO compression algorithms: zlib zstd\ngcc version 16.2.0 (Rev8, Built by MSYS2 project) \n",
+  "source_archive_sha256": null
+}

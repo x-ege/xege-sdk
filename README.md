@@ -60,7 +60,7 @@ add_executable(my_app main.cpp)
 target_link_libraries(my_app PRIVATE EGE::EGE)
 ```
 
-使用 macOS 时如需设置最低部署目标，在 `project()` 之前设置 `CMAKE_OSX_DEPLOYMENT_TARGET` 至少为 `11.0`。Linux 的 Cairo/X11 是系统动态依赖，SDK 自身为原生静态库。Windows MinGW 以 64 位为主，默认 `mingw64`，需对应具体发行版时可设置 `-DEGE_MINGW_VARIANT=redpanda`、`clion` 或 `codeblocks`。这三种专用 Windows MinGW 归档均对应 x86_64-w64-mingw32、POSIX/MSVCRT/SEH；具体环境见每个目录的 toolchain.json。需要从 Linux 交叉编译 **Windows** 时，必须显式配置 Windows toolchain 和 `-DEGE_MINGW_VARIANT=mingw-w64-debian`；不代表 Linux 原生构建。
+使用 macOS 时如需设置最低部署目标，在 `project()` 之前设置 `CMAKE_OSX_DEPLOYMENT_TARGET` 至少为 `11.0`。Linux 的 Cairo/X11 是系统动态依赖，SDK 自身为原生静态库。Windows MinGW 以 64 位为主，默认 `mingw64`，需对应具体发行版时可设置 `-DEGE_MINGW_VARIANT=redpanda`、`clion` 或 `codeblocks`。这三种专用 Windows MinGW 归档均对应 x86_64-w64-mingw32、POSIX/MSVCRT/SEH；具体环境见每个目录的 toolchain.json。本候选通用 mingw64 为 MSYS2 GCC 16.2.0 (POSIX/MSVCRT/SEH)，Linux→Windows 交叉库为 Debian GCC 13-win32 (win32/MSVCRT/SEH)；不得默认认为当前最新工具链与此一致。需要从 Linux 交叉编译 **Windows** 时，必须显式配置 Windows toolchain 和 `-DEGE_MINGW_VARIANT=mingw-w64-debian`；不代表 Linux 原生构建。
 
 ## 支持的开发环境
 
@@ -118,7 +118,7 @@ xege-sdk/
 
 ### 26.12.0 候选（尚未正式发布）
 
-此候选已导入核心 6995b76dae48aea1e0ac71c49a3cade459d70c35 的固定产物，实际头文件和 `version.txt` 均为 26.12.0。由于 GitHub 托管 macOS 构建排队，采用同源 GitHub Actions Windows/Linux 组件和本地 universal macOS 库组装的候选 ZIP，不是官方 CI 合并产物。详见 `component-provenance.json` 和 `artifact-provenance.json`；三平台完整验收和用户确认之前并非正式发布。
+此候选已导入核心 3a03bff935bcaad1284dcbb40c40b703bc0a9804 的固定产物，实际头文件和 `version.txt` 均为 26.12.0。由于 GitHub 托管 macOS 构建排队，采用同源 GitHub Actions 14 个 Windows/Linux 组件和本地重新构建的 universal macOS 库组装的候选 ZIP，不是官方 CI 合并产物。详见 `component-provenance.json` 和 `artifact-provenance.json`；三平台完整验收和用户确认之前并非正式发布。
 
 更多 26.12 变更见 [CHANGELOG](CHANGELOG.md) 与 [安装和工具链指南](doc/Installation-26.12.md)。
 

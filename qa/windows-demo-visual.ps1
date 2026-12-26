@@ -2,7 +2,8 @@
 param(
  [Parameter(Mandatory=$true)][string]$BinDir,
  [Parameter(Mandatory=$true)][string]$DemoDir,
- [Parameter(Mandatory=$true)][string]$EvidenceDir
+ [Parameter(Mandatory=$true)][string]$EvidenceDir,
+ [string[]]$Only
 )
 $ErrorActionPreference='Stop'
 if (!$env:GITHUB_ACTIONS -or !$env:RUNNER_TEMP) { throw 'Disposable hosted Windows runner required' }
@@ -109,6 +110,7 @@ function Key([IntPtr]$h,[int]$vk) {
 }
 $exeNames=@(Get-ChildItem -LiteralPath $bin -Filter '*.exe' -File | Sort-Object Name)
 if ($exeNames.Count -lt 30) {throw "Expected compiled demo artifact, only $($exeNames.Count) executables"}
+if ($Only) { $exeNames=@($exeNames | Where-Object {$_.BaseName -in $Only}); if($exeNames.Count -ne $Only.Count){throw "Requested demo artifact missing"} }
 foreach($exe in $exeNames) {
  $name=$exe.BaseName
  $r=[ordered]@{name=$name;status='FAIL';reason='';title='';pid=0;windowClass='';frameA=$null;frameB=$null;animationExpected=($name -in $dynamic);animated=$null;resize='not requested';close='not started';exitCode=$null}
@@ -129,7 +131,24 @@ foreach($exe in $exeNames) {
   $h=$win.hwnd;$r.title=$win.title;$r.windowClass=$win.cls
   [void][NativeDemoQA]::ShowWindow($h,9); [void][NativeDemoQA]::SetForegroundWindow($h)
   Start-Sleep -Milliseconds 1000
+  if ($name -eq 'test_input_demo') {
+    # This demo intentionally paints nothing before receiving keyboard characters.
+    # Send synthetic ASCII to the exact verified owned HWND, not global input.
+    foreach($c in 'XEGE 26.12 QA'.ToCharArray()) {
+      if (![NativeDemoQA]::PostMessage($h,0x0102,[IntPtr][int]$c,[IntPtr]1)) {throw 'Targeted WM_CHAR failed'}
+      Start-Sleep -Milliseconds 30
+    }
+    Start-Sleep -Milliseconds 800
+  }
   $r.frameA=Capture $h "$name-a"
+  if($name -eq 'graph_5star' -and $r.frameA.colors -lt 2) {
+    # Confirm two genuinely nonblank render frames before calling it animation.
+    for($attempt=0;$attempt -lt 3 -and $r.frameA.colors -lt 2;$attempt++) {
+      Start-Sleep -Milliseconds 600
+      $r.frameA=Capture $h "$name-a"
+    }
+    if($r.frameA.colors -lt 2) {throw 'First animation frame remained blank'}
+  }
   Start-Sleep -Milliseconds 1500
   $r.frameB=Capture $h "$name-b"
   $r.animated=($r.frameA.sampleHash -ne $r.frameB.sampleHash)
@@ -155,13 +174,22 @@ foreach($exe in $exeNames) {
   # while waiting for keyboard input, send ESC/ENTER to the same window.
   if ([NativeDemoQA]::IsWindow($h)) {[void][NativeDemoQA]::PostMessage($h,0x10,[IntPtr]::Zero,[IntPtr]::Zero)}
   if (!$p.WaitForExit(4000)) {
+     Write-Host "After WM_CLOSE: owned window exists=$([NativeDemoQA]::IsWindow($h)), visible=$([NativeDemoQA]::IsWindowVisible($h)), process alive=$(!$p.HasExited)"
+     if ($name -eq 'graph_5star' -and [NativeDemoQA]::IsWindow($h)) {
+       # Normal system close path, still directed to the exact owned HWND.
+       [void][NativeDemoQA]::PostMessage($h,0x0112,[IntPtr]0xF060,[IntPtr]0)
+       if ($p.WaitForExit(3000)) { $r.close='WM_CLOSE then SC_CLOSE' }
+     }
+     if (!$p.HasExited) {
      Key $h 27
      if (!$p.WaitForExit(2000)) {Key $h 13;[void][NativeDemoQA]::PostMessage($h,0x10,[IntPtr]::Zero,[IntPtr]::Zero)}
      if (!$p.WaitForExit(3000)) {throw 'Window did not exit normally after targeted close/keys'}
      $r.close='targeted close then key'
+     }
   } else {$r.close='WM_CLOSE'}
   $r.exitCode=$p.ExitCode
   if ($p.ExitCode -ne 0) {throw "Demo exit code $($p.ExitCode)"}
+  if ($name -eq 'graph_5star' -and !$r.animated) {throw 'Two nonblank star frames did not change'}
   if ($r.animationExpected -and !$r.animated) { $r.reason='Static across 1.5s sample; see full screenshots; may wait for input' }
   else {$r.reason='Visible nonblank pixels and normal exit'}
   $r.status='PASS'

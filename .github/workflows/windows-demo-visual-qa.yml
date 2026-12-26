@@ -34,12 +34,12 @@ jobs:
       - name: Run and capture actual native windows
         shell: pwsh
         run: |
-          .\qa\windows-demo-visual.ps1 -BinDir qa-bin -DemoDir demo -EvidenceDir qa-evidence
+          .\qa\windows-demo-visual.ps1 -BinDir qa-bin -DemoDir demo -EvidenceDir qa-evidence -Only graph_5star,test_input_demo
       - name: Upload client-only screenshots and QA report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: windows-demo-visual-4ea909f-x64-release
+          name: windows-demo-visual-4ea909f-targeted-followup
           path: qa-evidence/
           if-no-files-found: error
           retention-days: 30

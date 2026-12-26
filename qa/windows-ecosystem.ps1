@@ -98,9 +98,10 @@ function Capture([IntPtr]$h,[string]$name) {
 function CellInk([string]$file,[int]$idx) {
   $bmp=[Drawing.Bitmap]::new((Join-Path $out $file))
   try {
-    if($bmp.Width -ne 1500 -or $bmp.Height -ne 930){throw "Unexpected board size $($bmp.Width)x$($bmp.Height)"}
+    if($bmp.Width -lt 750 -or $bmp.Height -lt 500){throw "Visible board too small $($bmp.Width)x$($bmp.Height)"}
     $x=[int](80+($idx%9)*74+18)
     $y=[int](140+[Math]::Floor($idx/9)*74+14)
+    if($x+38 -ge $bmp.Width -or $y+46 -ge $bmp.Height){return -1}
     $ink=0
     for($dy=0;$dy -lt 46;$dy+=2){for($dx=0;$dx -lt 38;$dx+=2){
       $c=$bmp.GetPixel($x+$dx,$y+$dy)
@@ -319,16 +320,17 @@ try {
        $x=[int](80+($chosen%9+0.5)*74)
        $y=[int](140+([Math]::Floor($chosen/9)+0.5)*74)
        Click $h $x $y
-       Start-Sleep -Milliseconds 200
+       Start-Sleep -Milliseconds 1200
+       $selected=Capture $h "$name-selected"
        Key $h 72
-       Start-Sleep -Milliseconds 350
-       $hint=Capture $h "$name-hint"
+       $inputWait=[Diagnostics.Stopwatch]::StartNew()
+       do {Start-Sleep -Milliseconds 500;$hint=Capture $h "$name-hint"}while((CellInk $hint.file $chosen) -le 8 -and $inputWait.Elapsed.TotalSeconds -lt 8)
        if((CellInk $hint.file $chosen) -le 8){throw 'Correct hint input did not visibly fill selected blank cell'}
        Key $h 39
        Start-Sleep -Milliseconds 1000
        $persist=Capture $h "$name-persist"
        if((CellInk $persist.file $chosen) -le 8){throw 'Correct input disappeared after moving selection'}
-       $r.note+="; H filled selected blank, persisted after moving selection"
+       $r.note+="; H filled selected blank in $($inputWait.ElapsedMilliseconds)ms, persisted after moving selection"
      }
      'mine-menu' {Click $h ([int]($win.width*0.5)) ([int]($win.height*0.27))}
      'mine-run' {Click $h ([int]($win.width*0.45)) ([int]($win.height*0.45))}

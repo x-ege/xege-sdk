@@ -3,7 +3,9 @@
 param(
     [Parameter(Mandatory=$true)][string]$Installer,
     [Parameter(Mandatory=$true)][string]$ExpectedVersion,
-    [Parameter(Mandatory=$true)][string]$WindowsSdk
+    [Parameter(Mandatory=$true)][string]$WindowsSdk,
+    [Parameter(Mandatory=$true)][string]$OldSdk,
+    [Parameter(Mandatory=$true)][string]$MingwGpp
 )
 $ErrorActionPreference = "Stop"
 if (-not $env:GITHUB_ACTIONS -or -not $env:RUNNER_TEMP) {
@@ -206,6 +208,8 @@ WScript.Quit((kind === 'legacy' ? !result : result) ? 0 : 1);
         }
         Write-Host "Actual packaged filesystem contract passed: $kind (disposable target only)"
     }
+
+    & (Join-Path $PSScriptRoot 'smoke-upgrade.ps1') -OldSdk $OldSdk -NewSdk $libs -InstallerJs "$unpackRoot\installer\installer.js" -MingwGpp $MingwGpp
 
     # Close the exact candidate's HTA; the NSIS parent must cleanly finish.
     $child.Refresh()

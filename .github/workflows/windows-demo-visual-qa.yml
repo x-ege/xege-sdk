@@ -12,10 +12,16 @@ jobs:
     timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Read back exact SDK candidate source
         shell: pwsh
         run: |
-          if ((git rev-parse HEAD^) -ne '4ea909f8854cf578e2a4935166f3d1fbe889327c') { throw 'QA branch must have exact SDK candidate as parent' }
+          $base = '4ea909f8854cf578e2a4935166f3d1fbe889327c'
+          git merge-base --is-ancestor $base HEAD
+          if ($LASTEXITCODE -ne 0) { throw 'QA branch must descend from exact SDK candidate' }
+          $changed = @(git diff --name-only $base HEAD)
+          if (Compare-Object @('.github/workflows/windows-demo-visual-qa.yml','qa/windows-demo-visual.ps1') $changed) { throw 'Unexpected source changes on QA branch' }
           if ((Get-Content source-commit.txt -Raw).Trim() -notmatch '^3a03bff') { throw 'Unexpected core pin' }
           python scripts/sdk_artifacts.py verify
       - name: Download prior verified native MSVC x64 Release demo artifact

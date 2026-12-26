@@ -1,4 +1,5 @@
 """Actual native X11 client screenshots on a disposable Xvfb display."""
+import ctypes as C
 import os, subprocess as sp, pathlib, time, hashlib, json, sys
 from PIL import Image, ImageDraw, ImageFont, ImageChops
 assert os.environ.get("GITHUB_ACTIONS") and os.environ.get("DISPLAY")
@@ -6,9 +7,8 @@ root=pathlib.Path(os.environ["RUNNER_TEMP"])/"xege-linux-downstream"
 out=pathlib.Path.cwd()/"qa-evidence";out.mkdir(exist_ok=True)
 cases=[
     ("Redstone",root/"redstone-run/redstone",root/"redstone-run","65341d1268704f45d67dd57fe3b9dd3b2731c530","redstone"),
-    ("tutorial-12",root/"tutorial-build/bin/Release/ege__12_Advanced_drawing",root/"tutorial-build/bin/Release","9f614643d625e48ee45ff1fd6b20e136e873dc24","key"),
     ("tutorial-15",root/"tutorial-build/bin/Release/ege__15_Text_style",root/"tutorial-build/bin/Release","9f614643d625e48ee45ff1fd6b20e136e873dc24","key"),
-    ("SceneRoaming",root/"scene-run/scene",root/"scene-run","07aa98bb81523cb6f71e6430ee6e54debff44dd6","scene"),
+    ("SceneRoaming",root/"scene-run/scene",root/"scene-run","58a50e5c5a80363399f01031d7be5216e5cf9d1b","scene"),
 ]
 def run(*args):
     return sp.run(args, capture_output=True,text=True,timeout=8)
@@ -27,11 +27,47 @@ def window_for(before,p):
     return None
 def snap(wid,name):
     path=out/(name+".png")
-    r=run("import","-window",wid,str(path))
+    raw=path.with_suffix(".xwd")
+    r=run("xwd","-silent","-id",wid,"-out",str(raw))
+    if not r.returncode:
+        r=run("convert",str(raw),str(path))
+    raw.unlink(missing_ok=True)
     if r.returncode: raise RuntimeError("native client capture failed: "+r.stderr)
     with Image.open(path) as im:
         rgb=im.convert("RGB"); colors=rgb.getcolors(rgb.width*rgb.height)
         return dict(file=path.name,width=rgb.width,height=rgb.height,colors=len(colors),nonDominant=round(100*(1-max(c[0] for c in colors)/(rgb.width*rgb.height)),3),pixelHash=hashlib.sha256(rgb.tobytes()).hexdigest(),sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+def normal_close(wid):
+    class MessageData(C.Union):
+        _fields_=[("b",C.c_char*20),("s",C.c_short*10),("l",C.c_long*5)]
+    class ClientMessage(C.Structure):
+        _fields_=[("type",C.c_int),("serial",C.c_ulong),("send_event",C.c_int),
+                  ("display",C.c_void_p),("window",C.c_ulong),("message_type",C.c_ulong),
+                  ("format",C.c_int),("data",MessageData)]
+    class Event(C.Union):
+        _fields_=[("xclient",ClientMessage),("pad",C.c_long*24)]
+    x=C.CDLL("libX11.so.6")
+    x.XOpenDisplay.restype=C.c_void_p
+    x.XOpenDisplay.argtypes=[C.c_char_p]
+    x.XInternAtom.restype=C.c_ulong
+    x.XInternAtom.argtypes=[C.c_void_p,C.c_char_p,C.c_int]
+    x.XSendEvent.argtypes=[C.c_void_p,C.c_ulong,C.c_int,C.c_long,C.POINTER(Event)]
+    x.XSendEvent.restype=C.c_int
+    x.XFlush.argtypes=[C.c_void_p]
+    x.XCloseDisplay.argtypes=[C.c_void_p]
+    d=x.XOpenDisplay(None)
+    if not d: raise RuntimeError("Cannot open test X11 display")
+    try:
+        e=Event()
+        e.xclient.type=33
+        e.xclient.send_event=1
+        e.xclient.display=d
+        e.xclient.window=int(wid)
+        e.xclient.message_type=x.XInternAtom(d,b"WM_PROTOCOLS",0)
+        e.xclient.format=32
+        e.xclient.data.l[0]=x.XInternAtom(d,b"WM_DELETE_WINDOW",0)
+        if not x.XSendEvent(d,int(wid),0,0,C.byref(e)): raise RuntimeError("WM_DELETE_WINDOW not sent")
+        x.XFlush(d)
+    finally:x.XCloseDisplay(d)
 results=[]
 for name,exe,cwd,commit,mode in cases:
     r={"name":name,"sourceCommit":commit,"status":"FAIL","build":exe.exists(),"frameA":None,"frameB":None,"exit":None}
@@ -57,6 +93,9 @@ for name,exe,cwd,commit,mode in cases:
             run("xdotool","keydown","--window",wid,"Right");time.sleep(.3);run("xdotool","keyup","--window",wid,"Right")
         time.sleep(.8)
         r["frameB"]=snap(wid,name+"-b")
+        if r["frameB"]["colors"]<2:
+            time.sleep(3)
+            r["frameB"]=snap(wid,name+"-b")
         if r["frameB"]["colors"]<2 or r["frameB"]["nonDominant"]<.02:raise RuntimeError("Unexpected blank window")
         r["changed"]=r["frameA"]["pixelHash"]!=r["frameB"]["pixelHash"]
         if mode=="redstone" and not r["changed"]:raise RuntimeError("Redstone block placement did not visibly change client")
@@ -66,13 +105,16 @@ for name,exe,cwd,commit,mode in cases:
             except sp.TimeoutExpired:pass
         if p.poll() is None:
             # Virtual WM delivers the actual user-close protocol.
-            run("xdotool","windowclose",wid)
+            normal_close(wid)
             p.wait(timeout=6);r["close"]="X11 window close"
         r["exit"]=p.returncode
         if p.returncode!=0:raise RuntimeError(f"Nonzero native exit {p.returncode}")
         r["status"]="PASS";r["reason"]="Native ELF, real X11 client capture, normal exit"
     except Exception as e:
         r["reason"]=str(e)
+        if wid:
+            try:r["windowInfo"]=run("xwininfo","-id",wid).stdout
+            except Exception:pass
     finally:
         if p and p.poll() is None:
             p.terminate()

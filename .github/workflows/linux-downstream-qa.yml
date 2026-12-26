@@ -15,11 +15,12 @@ jobs:
           persist-credentials: false
       - name: Verify frozen SDK
         run: |
-          test "$(git rev-parse HEAD^)" = 4ea909f8854cf578e2a4935166f3d1fbe889327c
+          git merge-base --is-ancestor 4ea909f8854cf578e2a4935166f3d1fbe889327c HEAD
+          test -z "$(git diff --name-only 4ea909f8854cf578e2a4935166f3d1fbe889327c HEAD -- . | grep -v '^qa/' | grep -v '^\.github/workflows/linux-downstream-qa.yml$' || true)"
           test "$(cat source-commit.txt)" = 3a03bff935bcaad1284dcbb40c40b703bc0a9804
           python3 scripts/sdk_artifacts.py verify
       - name: Install native Linux X11/Cairo and isolated display utilities
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libcairo2-dev libx11-dev pkg-config xvfb xauth xdotool x11-utils openbox imagemagick python3-pil fonts-noto-cjk
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends libcairo2-dev libx11-dev pkg-config xvfb xauth xdotool x11-utils x11-apps openbox imagemagick python3-pil fonts-noto-cjk
       - name: Build exact public source refs on native SDK
         run: bash qa/linux-downstream-build.sh
       - name: Actual native X11 window visual checks

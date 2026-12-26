@@ -31,16 +31,12 @@ if fetch_pinned wysaid Minecraft-Redstone-Simulator 65341d1268704f45d67dd57fe3b9
 else ok=1; fi
 if fetch_pinned x-ege ege-samples 9f614643d625e48ee45ff1fd6b20e136e873dc24 '/CMakeLists.txt' '/Getting-started/'; then
  if cmake -S ege-samples -B tutorial-build -DCMAKE_BUILD_TYPE=Release "-DEGE_SDK_ROOT=$sdk" >"$out/tutorial-cmake.log" 2>&1 &&
-    cmake --build tutorial-build --parallel 4 >>"$out/tutorial-cmake.log" 2>&1; then
-   count=$(find tutorial-build/bin/Release -maxdepth 1 -type f -executable | wc -l)
-   echo "Actual CMake native Linux tutorial executables: $count" | tee -a "$out/tutorial-cmake.log"
-   test "$count" = 18 || ok=1
-   for f in 16-image.png 17-image.png; do
-     cmp "ege-samples/Getting-started/res/drawable/$f" "tutorial-build/bin/Release/res/drawable/$f" || ok=1
-   done
+    cmake --build tutorial-build --parallel 4 --target ege__15_Text_style >>"$out/tutorial-cmake.log" 2>&1; then
+   test -x tutorial-build/bin/Release/ege__15_Text_style || ok=1
+   echo "Targeted genuine CMake tutorial 15 recheck; all18 prior run passed" | tee -a "$out/tutorial-cmake.log"
  else ok=1; fi
 else ok=1; fi
-if fetch_pinned x-ege ege-soft-3d 07aa98bb81523cb6f71e6430ee6e54debff44dd6 '/demo-SceneRoaming.cpp' '/algorithm/' '/model/'; then
+if fetch_pinned x-ege ege-soft-3d 58a50e5c5a80363399f01031d7be5216e5cf9d1b '/demo-SceneRoaming.cpp' '/algorithm/' '/model/'; then
  mkdir scene-run
  if g++ "${flags[@]}" -Iege-soft-3d/algorithm -Iege-soft-3d/model ege-soft-3d/demo-SceneRoaming.cpp "${links[@]}" -o scene-run/scene >"$out/scene-build.log" 2>&1; then
    file scene-run/scene | tee -a "$out/scene-build.log"

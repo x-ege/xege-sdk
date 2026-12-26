@@ -1,24 +1,39 @@
 [
   {
-    "name": "ege-soft-3d",
-    "owner": "x-ege",
-    "sha": "58a50e5c5a80363399f01031d7be5216e5cf9d1b",
+    "name": "SchulteGrid",
+    "owner": "wysaid",
+    "sha": "a5ae79a4c67c3c6d46581e938cd7ee28757db25d",
     "patterns": [
-      "/demo-SceneRoaming.cpp",
-      "/algorithm/",
-      "/model/"
+      "/CMakeLists.txt",
+      "/native_desktop.hpp",
+      "/SchulteGrid 0.5.cpp.c"
     ],
     "cases": [
       {
-        "name": "soft3d-SceneRoaming",
+        "name": "SchulteGrid",
         "sources": [
-          "demo-SceneRoaming.cpp"
+          "SchulteGrid 0.5.cpp.c"
         ],
-        "interaction": "none",
-        "includes": [
-          "algorithm",
-          "model"
-        ]
+        "interaction": "score"
+      }
+    ]
+  },
+  {
+    "name": "HuaRongRoad",
+    "owner": "wysaid",
+    "sha": "c3434e791c169e6312b2323a442557eef284bc52",
+    "patterns": [
+      "/CMakeLists.txt",
+      "/native_desktop.hpp",
+      "/HuaRongRoad 0.11b.cpp.c"
+    ],
+    "cases": [
+      {
+        "name": "HuaRongRoad",
+        "sources": [
+          "HuaRongRoad 0.11b.cpp.c"
+        ],
+        "interaction": "slide"
       }
     ]
   }

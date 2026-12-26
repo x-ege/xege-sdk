@@ -188,7 +188,24 @@ try {
    $r=[ordered]@{name=$name;repo="$($repo.owner)/$($repo.name)";sourceCommit=$repo.sha;files=$case.sources;status='FAIL';build=$false;frameA=$null;frameB=$null;interaction=$case.interaction;interactionChanged=$null;reason='';title='';close='not started';exitCode=$null;note=$case.note}
    $p=$null;$h=[IntPtr]::Zero
    try {
-    if($repo.cmake){
+    if($repo.owner -eq 'wysaid'){
+      $nativeBuild=Join-Path $caseFolder 'build'
+      $oldPath=$env:Path
+      try {
+        $env:Path=(Split-Path -Parent $gpp)+';'+$oldPath
+        $cmakeExe=Join-Path (Split-Path -Parent $gpp) 'cmake.exe'
+        $ninja=(Join-Path (Split-Path -Parent $gpp) 'ninja.exe').Replace('\','/')
+        & $cmakeExe -S $src -B $nativeBuild -G Ninja "-DCMAKE_MAKE_PROGRAM=$ninja" "-DCMAKE_CXX_COMPILER=$($gpp.Replace('\','/'))" "-DEGE_SDK_DIR=$($sdk.Replace('\','/'))" -DCMAKE_BUILD_TYPE=Release 2>&1 | Out-File $compileLog
+        if($LASTEXITCODE -ne 0){throw 'Exact project CMake configure failed'}
+        & $cmakeExe --build $nativeBuild --parallel 4 2>&1 | Out-File -Append $compileLog
+        if($LASTEXITCODE -ne 0){throw 'Exact project CMake build failed'}
+        $exe=Join-Path $nativeBuild "$name.exe"
+        if(!(Test-Path $exe)){throw 'No exact CMake executable'}
+        Copy-Item (Join-Path (Split-Path -Parent $gpp) 'libstdc++-6.dll') $nativeBuild
+        Copy-Item (Join-Path (Split-Path -Parent $gpp) 'libgcc_s_seh-1.dll') $nativeBuild
+        Copy-Item (Join-Path (Split-Path -Parent $gpp) 'libwinpthread-1.dll') $nativeBuild
+      } finally {$env:Path=$oldPath}
+    }elseif($repo.cmake){
       $bin=Join-Path $mingwBuild 'bin\Release'
       $matches=@(Get-ChildItem -LiteralPath $bin -Filter "*.exe" | Where-Object {$_.Name -match ("^ege_.*"+$case.tutorial+"_")})
       if($matches.Count -ne 1){throw "Cannot identify exact CMake tutorial executable: $name"}
@@ -247,6 +264,29 @@ try {
     Start-Sleep -Milliseconds $sleepMs
     $r.frameA=Capture $h "$name-a"
     switch($case.interaction){
+      'score' {
+       Key $h 51;Start-Sleep -Milliseconds 700
+       $current=FindWindow $p 3
+       if(!$current){throw 'Board window unavailable'}
+       $h=$current.hwnd
+       $r.frameA=Capture $h "$name-board-before"
+       $cell=[int]($current.height/4)
+       Click $h ([int]($cell*.5)) ([int]($cell*1.5))
+       Start-Sleep -Milliseconds 400
+       $r.frameB=Capture $h "$name-score"
+       Start-Sleep -Milliseconds 2300
+     }
+     'slide' {
+       Key $h 51;Start-Sleep -Milliseconds 700
+       $current=FindWindow $p 3
+       if(!$current){throw 'Board window unavailable'}
+       $h=$current.hwnd
+       $r.frameA=Capture $h "$name-board-before"
+       Key $h 87;Start-Sleep -Milliseconds 350
+       Key $h 65;Start-Sleep -Milliseconds 350
+       Key $h 83;Start-Sleep -Milliseconds 350
+       Key $h 68;Start-Sleep -Milliseconds 350
+     }
      'mine-menu' {Click $h ([int]($win.width*0.5)) ([int]($win.height*0.27))}
      'mine-run' {Click $h ([int]($win.width*0.45)) ([int]($win.height*0.45))}
      'nonogram' {Key $h 49}

@@ -22,11 +22,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'QA not based on pinned SDK' }
           if (git diff --name-only $base HEAD | Where-Object { $_ -notlike 'qa/*' -and $_ -ne '.github/workflows/windows-ecosystem-qa.yml' }) { throw 'Unexpected SDK changes' }
           python scripts/sdk_artifacts.py verify
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
       - uses: msys2/setup-msys2@v2
         id: msys2
         with:
           msystem: MINGW64
-          install: mingw-w64-x86_64-gcc
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-ninja
       - name: Build pinned source and run native GUI compatibility checks
         shell: pwsh
         run: |
@@ -34,7 +37,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-ecosystem-4ea909f
+          name: windows-ecosystem-targeted-repair-4ea909f
           path: qa-evidence/
           if-no-files-found: error
           retention-days: 30

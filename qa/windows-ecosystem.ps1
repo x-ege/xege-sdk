@@ -132,6 +132,33 @@ try {
   $repo.patterns | git -C $src sparse-checkout set --no-cone --stdin
   git -C $src -c core.hooksPath=NUL checkout --quiet --detach FETCH_HEAD
   if((git -C $src rev-parse HEAD) -ne $repo.sha){throw 'Source pin mismatch'}
+  if($repo.cmake) {
+    # Use the actual proposed tutorial project entry point, not a substitute
+    # makefile or direct compiler. All 18 samples must build in both toolchains.
+    $cmakeLog=Join-Path $out 'tutorial-CMake-build.log'
+    $mingwBuild=Join-Path $work 'tutorial-cmake-mingw'
+    $msvcBuild=Join-Path $work 'tutorial-cmake-msvc'
+    $gccForward=$gpp.Replace('\','/')
+    $sdkForward=$sdk.Replace('\','/')
+    $ninja=(Join-Path (Split-Path -Parent $gpp) 'ninja.exe').Replace('\','/')
+    & cmake -S $src -B $mingwBuild -G Ninja "-DCMAKE_MAKE_PROGRAM=$ninja" "-DCMAKE_CXX_COMPILER=$gccForward" "-DEGE_SDK_ROOT=$sdkForward" -DCMAKE_BUILD_TYPE=Release 2>&1 | Out-File -Append $cmakeLog
+    if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MinGW configure failed'}
+    & cmake --build $mingwBuild --parallel 4 2>&1 | Out-File -Append $cmakeLog
+    if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MinGW build failed'}
+    & cmake -S $src -B $msvcBuild -A x64 "-DEGE_SDK_ROOT=$sdkForward" 2>&1 | Out-File -Append $cmakeLog
+    if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MSVC configure failed'}
+    & cmake --build $msvcBuild --config Release --parallel 4 2>&1 | Out-File -Append $cmakeLog
+    if($LASTEXITCODE -ne 0){throw 'Tutorial candidate CMake MSVC build failed'}
+    foreach($build in @($mingwBuild,$msvcBuild)){
+      $bin=Join-Path $build 'bin\Release'
+      if (@(Get-ChildItem -LiteralPath $bin -Filter '*.exe' -File).Count -ne 18) {throw 'Expected all18 real CMake tutorial executables'}
+      foreach($file in @('16-image.png','17-image.png')){
+        $expected=(Get-FileHash "$src\Getting-started\res\drawable\$file").Hash
+        if((Get-FileHash "$bin\res\drawable\$file").Hash -ne $expected){throw 'CMake resource copy mismatch'}
+      }
+    }
+    Write-Host "PASS actual tutorial CMake MinGW and MSVC all 18/18 executables, resource SHA256 match"
+  }
   foreach($case in $repo.cases) {
    $name=$case.name
    $caseFolder=Join-Path $work ('run-'+$name)
@@ -141,6 +168,13 @@ try {
    $r=[ordered]@{name=$name;repo="$($repo.owner)/$($repo.name)";sourceCommit=$repo.sha;files=$case.sources;status='FAIL';build=$false;frameA=$null;frameB=$null;interaction=$case.interaction;interactionChanged=$null;reason='';title='';close='not started';exitCode=$null;note=$case.note}
    $p=$null;$h=[IntPtr]::Zero
    try {
+    if($repo.cmake){
+      $bin=Join-Path $mingwBuild 'bin\Release'
+      $matches=@(Get-ChildItem -LiteralPath $bin -Filter "*.exe" | Where-Object {$_.Name -match ("^ege_.*"+$case.tutorial+"_")})
+      if($matches.Count -ne 1){throw "Cannot identify exact CMake tutorial executable: $name"}
+      Copy-Item -LiteralPath $matches[0].FullName -Destination $exe
+      "Actual CMake output: $($matches[0].Name)" | Set-Content -LiteralPath $compileLog
+    }else{
     $srcFiles=@($case.sources | ForEach-Object { Join-Path $src $_ })
     if($case.resource) {
      $windres=Join-Path (Split-Path -Parent $gpp) 'windres.exe'
@@ -156,6 +190,7 @@ try {
     $args+=@("-L$sdk\lib\mingw64",$subsystem,'-static','-static-libgcc','-static-libstdc++')+$links+@('-o',$exe)
     & $gpp @args 2>&1 | Out-File -Append $compileLog -Encoding utf8
     if($LASTEXITCODE -ne 0){throw "Native GCC build failed ($LASTEXITCODE): see compile log"}
+    }
     $r.build=$true
     if($case.rules){
      $testExe=Join-Path $caseFolder 'rules-tests.exe'

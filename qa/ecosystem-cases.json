@@ -1,67 +1,8 @@
 [
   {
-    "name": "MineSweeper",
-    "owner": "Ltabsyy",
-    "sha": "1c50eb701ac955dcc91375c648af35a0c71e6562",
-    "patterns": [
-      "/EGE/*.cpp.c"
-    ],
-    "cases": [
-      {
-        "name": "MineSweeper-EGE12",
-        "sources": [
-          "EGE/MineSweeper EGE 12.cpp.c"
-        ],
-        "interaction": "mine-menu"
-      },
-      {
-        "name": "MineSweeper-Run6",
-        "sources": [
-          "EGE/MineSweeper Run 6.0 Window.cpp.c"
-        ],
-        "interaction": "mine-run",
-        "console": true
-      }
-    ]
-  },
-  {
-    "name": "Nonogram",
-    "owner": "Ltabsyy",
-    "sha": "0cfe8a31340afb38cfe5ba7980e5fad2caa29167",
-    "patterns": [
-      "/Easy Nonogram 0.10.cpp.c"
-    ],
-    "cases": [
-      {
-        "name": "Nonogram",
-        "sources": [
-          "Easy Nonogram 0.10.cpp.c"
-        ],
-        "interaction": "nonogram"
-      }
-    ]
-  },
-  {
-    "name": "Maze",
-    "owner": "Ltabsyy",
-    "sha": "0e97305e08fed1c7f8a3c7a38fb564ae78a30969",
-    "patterns": [
-      "/Maze Power 1.3.cpp.c"
-    ],
-    "cases": [
-      {
-        "name": "Maze",
-        "sources": [
-          "Maze Power 1.3.cpp.c"
-        ],
-        "interaction": "maze"
-      }
-    ]
-  },
-  {
     "name": "Minecraft-Redstone-Simulator",
-    "owner": "Ltabsyy",
-    "sha": "b34db0844cb569f0cc10dc384faab2b760e34e68",
+    "owner": "wysaid",
+    "sha": "65341d1268704f45d67dd57fe3b9dd3b2731c530",
     "patterns": [
       "/Minecraft Redstone Simulator 1.1.cpp.c"
     ],
@@ -76,209 +17,14 @@
     ]
   },
   {
-    "name": "HuaRongRoad",
-    "owner": "Ltabsyy",
-    "sha": "2d79274503b20a71fab97835e652d0e9bf30380b",
-    "patterns": [
-      "/HuaRongRoad 0.11b.cpp.c"
-    ],
-    "cases": [
-      {
-        "name": "HuaRongRoad",
-        "sources": [
-          "HuaRongRoad 0.11b.cpp.c"
-        ],
-        "interaction": "difficulty3"
-      }
-    ]
-  },
-  {
-    "name": "SchulteGrid",
-    "owner": "Ltabsyy",
-    "sha": "1b0a0784de9d7200016251654948d85a7d27ad16",
-    "patterns": [
-      "/SchulteGrid 0.5.cpp.c"
-    ],
-    "cases": [
-      {
-        "name": "SchulteGrid",
-        "sources": [
-          "SchulteGrid 0.5.cpp.c"
-        ],
-        "interaction": "difficulty3"
-      }
-    ]
-  },
-  {
-    "name": "3DPushBox",
-    "owner": "Ltabsyy",
-    "sha": "a25bcc0702ed1b62b72ebe7141cd41bde76bc52d",
-    "patterns": [
-      "/src/",
-      "/levels/",
-      "/tests/rules_test.cpp"
-    ],
-    "cases": [
-      {
-        "name": "3DPushBox",
-        "sources": [
-          "src/main.cpp",
-          "src/app.cpp",
-          "src/platform.cpp",
-          "src/scene.cpp",
-          "src/raster.cpp",
-          "src/texture.cpp",
-          "src/ui.cpp",
-          "src/level.cpp",
-          "src/sim.cpp",
-          "src/game.cpp",
-          "src/solver.cpp"
-        ],
-        "interaction": "pushbox",
-        "cwd": ".",
-        "includes": [
-          "src"
-        ],
-        "rules": true
-      }
-    ]
-  },
-  {
-    "name": "Sudoku",
-    "owner": "Ltabsyy",
-    "sha": "2916fe7587e79657b35aba28129981f5d9d00e0d",
-    "patterns": [
-      "/Sudoku.cpp",
-      "/sudoku.rc",
-      "/sudoku.ico"
-    ],
-    "cases": [
-      {
-        "name": "Sudoku",
-        "sources": [
-          "Sudoku.cpp"
-        ],
-        "interaction": "sudoku",
-        "resource": "sudoku.rc"
-      }
-    ]
-  },
-  {
     "name": "ege-samples",
     "owner": "x-ege",
-    "sha": "ae6812f5e5750069ca1c615c0ab6c8a4ee007612",
+    "sha": "9f614643d625e48ee45ff1fd6b20e136e873dc24",
     "patterns": [
-      "/Getting-started/"
+      "/Getting-started/",
+      "/CMakeLists.txt"
     ],
     "cases": [
-      {
-        "name": "tutorial-00",
-        "sources": [
-          "Getting-started/00-Configuration_Testing.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 0
-      },
-      {
-        "name": "tutorial-01",
-        "sources": [
-          "Getting-started/01-The_first_EGE_program.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 1
-      },
-      {
-        "name": "tutorial-02",
-        "sources": [
-          "Getting-started/02-Setting_the_background_color.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 2
-      },
-      {
-        "name": "tutorial-03",
-        "sources": [
-          "Getting-started/03-Changing_the_background_color.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 3
-      },
-      {
-        "name": "tutorial-04",
-        "sources": [
-          "Getting-started/04-Setting_the_caption_of_window.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 4
-      },
-      {
-        "name": "tutorial-05",
-        "sources": [
-          "Getting-started/05-Enable_splash screen.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 5
-      },
-      {
-        "name": "tutorial-06",
-        "sources": [
-          "Getting-started/06-Disable_splash_screen.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 6
-      },
-      {
-        "name": "tutorial-07",
-        "sources": [
-          "Getting-started/07-RGB_color.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 7
-      },
-      {
-        "name": "tutorial-08",
-        "sources": [
-          "Getting-started/08-Setting_the_foreground_color.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 8
-      },
-      {
-        "name": "tutorial-09",
-        "sources": [
-          "Getting-started/09-Setting_the_fill_color.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 9
-      },
-      {
-        "name": "tutorial-10",
-        "sources": [
-          "Getting-started/10-Simple_drawing.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 10
-      },
-      {
-        "name": "tutorial-11",
-        "sources": [
-          "Getting-started/11-ARGB_color.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 11
-      },
       {
         "name": "tutorial-12",
         "sources": [
@@ -289,24 +35,6 @@
         "tutorial": 12
       },
       {
-        "name": "tutorial-13",
-        "sources": [
-          "Getting-started/13-Manual_rendering_mode.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 13
-      },
-      {
-        "name": "tutorial-14",
-        "sources": [
-          "Getting-started/14-Text_output.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 14
-      },
-      {
         "name": "tutorial-15",
         "sources": [
           "Getting-started/15-Text_style.cpp"
@@ -314,59 +42,20 @@
         "interaction": "tutorial",
         "cwd": "Getting-started",
         "tutorial": 15
-      },
-      {
-        "name": "tutorial-16",
-        "sources": [
-          "Getting-started/16-Image_without_alpha_channel.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 16
-      },
-      {
-        "name": "tutorial-17",
-        "sources": [
-          "Getting-started/17-Image_with_alpha_channel.cpp"
-        ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 17
       }
-    ]
+    ],
+    "cmake": true
   },
   {
     "name": "ege-soft-3d",
     "owner": "x-ege",
-    "sha": "77d17e887cb25e833d47423e6018f9c30bef5aff",
+    "sha": "07aa98bb81523cb6f71e6430ee6e54debff44dd6",
     "patterns": [
       "/demo-*.cpp",
       "/algorithm/",
       "/model/"
     ],
     "cases": [
-      {
-        "name": "soft3d-Lines",
-        "sources": [
-          "demo-Lines.cpp"
-        ],
-        "interaction": "none",
-        "includes": [
-          "algorithm",
-          "model"
-        ]
-      },
-      {
-        "name": "soft3d-Teapot",
-        "sources": [
-          "demo-Teapot.cpp"
-        ],
-        "interaction": "none",
-        "includes": [
-          "algorithm",
-          "model"
-        ]
-      },
       {
         "name": "soft3d-SceneRoaming",
         "sources": [
@@ -383,7 +72,7 @@
   {
     "name": "MineSweep",
     "owner": "x-ege",
-    "sha": "6ba1783a73d825fe3f2c164ce4722f61749fb5d0",
+    "sha": "c2eb0db81a11c67c1f906fa9500d1ab0e169bd1c",
     "patterns": [
       "/MineSweep/*.cpp",
       "/MineSweep/*.h",

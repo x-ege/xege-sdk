@@ -34,7 +34,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: windows-ecosystem-tutorial15-key-exit-4ea909f
+          name: windows-ecosystem-exact-scene-4ea909f
           path: qa-evidence/
           if-no-files-found: error
           retention-days: 30

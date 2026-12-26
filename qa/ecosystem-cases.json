@@ -1,24 +1,25 @@
 [
   {
-    "name": "ege-samples",
+    "name": "ege-soft-3d",
     "owner": "x-ege",
-    "sha": "9f614643d625e48ee45ff1fd6b20e136e873dc24",
+    "sha": "58a50e5c5a80363399f01031d7be5216e5cf9d1b",
     "patterns": [
-      "/Getting-started/",
-      "/CMakeLists.txt"
+      "/demo-SceneRoaming.cpp",
+      "/algorithm/",
+      "/model/"
     ],
     "cases": [
       {
-        "name": "tutorial-15",
+        "name": "soft3d-SceneRoaming",
         "sources": [
-          "Getting-started/15-Text_style.cpp"
+          "demo-SceneRoaming.cpp"
         ],
-        "interaction": "tutorial",
-        "cwd": "Getting-started",
-        "tutorial": 15
+        "interaction": "none",
+        "includes": [
+          "algorithm",
+          "model"
+        ]
       }
-    ],
-    "cmake": true,
-    "cmakeTarget": "ege__15_Text_style"
+    ]
   }
 ]

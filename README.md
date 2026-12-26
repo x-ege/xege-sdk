@@ -146,7 +146,7 @@ xege-sdk/
 
 ## 许可证和对应源码
 
-EGE 核心仓库的 [GNU LGPL-2.1](LICENSE) 原始许可证与第三方组件的原有授权均随包分发；参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `licenses/`。本候选不改变原有代码/依赖授权。查看对应完整源码和准确子模块版本见 `source-commit.txt`、`source-submodules.txt` 及 [源代码仓库](https://github.com/x-ege/xege)；对应完整源码（含固定 ccap 子模块）随包 `source/xege-26.12.0-source.tar.gz`。分发或静态链接应用时，应遵守 LGPL 2.1 的相关义务（包括适用的对应源码/重新链接要求），以许可证全文为准。
+EGE 核心仓库的 [GNU LGPL-2.1](LICENSE) 原始许可证与第三方组件的原有授权均随包分发；参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `licenses/`。本候选不改变原有代码/依赖授权。此前 `src/random.cpp` 的历史 AGPL 声明仍在来源记录和第三方声明中保留；候选改为独立的标准库 MT19937 实现，不应据此推断历史发布或其他材料的授权问题已经解决，正式发布前仍须维护者复核。查看对应完整源码和准确子模块版本见 `source-commit.txt`、`source-submodules.txt` 及 [源代码仓库](https://github.com/x-ege/xege)；对应完整源码（含固定 ccap 子模块）随包 `source/xege-26.12.0-source.tar.gz`。分发或静态链接应用时，应遵守 LGPL 2.1 的相关义务（包括适用的对应源码/重新链接要求），以许可证全文为准。
 
 ## 发布候选构建（维护者）
 

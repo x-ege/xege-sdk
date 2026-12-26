@@ -1,0 +1,108 @@
+name: XEGE installer narrow review scratch acceptance
+on:
+  push:
+    branches: [qa/26.12-installer-review]
+
+permissions:
+  contents: read
+
+jobs:
+  build-candidate:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      INSTALLER_SHA: b1b86ea28d0492a01f692413f6685995324d4f87
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify imported SDK and stage Windows libraries only
+        shell: pwsh
+        run: |
+          python scripts/sdk_artifacts.py verify
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/sdk_artifacts.py stage-windows --output "$env:RUNNER_TEMP\ege-windows-sdk"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = (Get-Content version.txt -Raw).Trim()
+          if ($env:GITHUB_REF -like 'refs/tags/*' -and $env:GITHUB_REF -ne "refs/tags/v$version") {
+            throw 'Tag must match verified SDK version'
+          }
+          "EGE_VERSION=$version" >> $env:GITHUB_ENV
+      - name: Checkout pinned installer
+        uses: actions/checkout@v4
+        with:
+          repository: x-ege/ege-installer
+          ref: b1b86ea28d0492a01f692413f6685995324d4f87
+          path: ege-installer
+      - name: Verify installer revision
+        shell: pwsh
+        run: |
+          if ((git -C ege-installer rev-parse HEAD).Trim() -ne $env:INSTALLER_SHA) { throw 'Wrong installer revision' }
+      - name: Checkout original 25.11 SDK for isolated upgrade fixture
+        uses: actions/checkout@v4
+        with:
+          repository: x-ege/xege-sdk
+          ref: 52fea90198f8f59bb6db7bdf3b1d87937df1dfd1
+          path: old-sdk
+          persist-credentials: false
+      - name: Setup MSVC x64 for consumer fixture
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Setup native MinGW for consumer fixture
+        uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+      - name: Install NSIS
+        run: choco install nsis --version=3.11 -y
+      - name: Review new payload and detector tests on actual Windows
+        shell: pwsh
+        run: |
+          node --test ege-installer/tests/installer-contract.test.js
+          if ($LASTEXITCODE) {throw 'Installer contract failed'}
+          .\ege-installer\tests\build-payload.test.ps1 -SdkRoot "$env:RUNNER_TEMP\ege-windows-sdk" -OldSdkRoot old-sdk
+      - name: Build installer
+        id: build-installer
+        shell: pwsh
+        run: |
+          .\ege-installer\scripts\build.ps1 `
+            -XegeLibsPath "$env:RUNNER_TEMP\ege-windows-sdk" `
+            -Version "$env:EGE_VERSION" -ProductVersion "${env:EGE_VERSION}.0"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -Type Directory -Path dist | Out-Null
+          $file = "ege-installer-$env:EGE_VERSION.exe"
+          Copy-Item "ege-installer\dist\$file" dist
+          $hash = (Get-FileHash "dist\$file" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $file" | Set-Content -Encoding ascii "dist\SHA256SUMS"
+      - name: Run and export digest-pinned official old installer payload
+        id: old-exe
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $old = Join-Path $env:RUNNER_TEMP 'ege-installer-25.11.1.exe'
+          Invoke-WebRequest -Uri 'https://github.com/x-ege/ege-installer/releases/download/v25.11.1/ege-installer-25.11.1.exe' -OutFile $old
+          .\qa\installer-review\smoke-old-installer-ui.ps1 -Installer $old -ExpectedVersion '25.11.0' -OutputSdk "$env:RUNNER_TEMP\old-installer-sdk"
+      - name: Verify actual installer UI and disposable compiler copies
+        shell: pwsh
+        run: |
+          $gpp = "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin\g++.exe"
+          if ("${{ steps.old-exe.outcome }}" -eq 'success') {
+            .\qa\installer-review\smoke-installer-ui.ps1 -Installer "dist\ege-installer-$env:EGE_VERSION.exe" -ExpectedVersion "$env:EGE_VERSION" -WindowsSdk "$env:RUNNER_TEMP\ege-windows-sdk" -OldSdk "$env:RUNNER_TEMP\old-installer-sdk" -MingwGpp $gpp -OldInstaller "$env:RUNNER_TEMP\ege-installer-25.11.1.exe"
+          } else {
+            Write-Warning 'Old EXE UI baseline failed; continuing candidate checks against pinned official SDK checkout (not an actual old installer pass)'
+            .\qa\installer-review\smoke-installer-ui.ps1 -Installer "dist\ege-installer-$env:EGE_VERSION.exe" -ExpectedVersion "$env:EGE_VERSION" -WindowsSdk "$env:RUNNER_TEMP\ege-windows-sdk" -OldSdk "old-sdk" -MingwGpp $gpp
+          }
+      - name: Require official old installer UI acceptance
+        if: steps.old-exe.outcome != 'success'
+        shell: pwsh
+        run: throw 'Official old installer baseline not verified; candidate artifact may be retained but upgrade acceptance remains incomplete.'
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.build-installer.outcome == 'success'
+        with:
+          name: windows-installer-review-b1b86ea-${{ env.EGE_VERSION }}
+          path: dist/*
+          if-no-files-found: error
+      # Publication is a separate, reviewed operation. No automatic release.

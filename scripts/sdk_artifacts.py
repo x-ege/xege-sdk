@@ -192,6 +192,17 @@ def verify_tree(root):
     observed = {p.relative_to(root).as_posix() for p in (root/"lib").rglob("*") if p.is_file() and p.suffix.lower() in (".a", ".lib")}
     require(observed == set(REQUIRED), "unexpected or missing static archive in verified SDK")
     require(file_hashes(root)==m.get("files"), "SDK files differ from verified artifact manifest")
+    # Local archive builds add a record of the exact SDK and installer revision.
+    # It is included in the archive SHA, not in the imported core payload hashes.
+    build_info=root/"sdk-build-info.json"
+    if build_info.is_file():
+        info=json.loads(build_info.read_text())
+        require(info.get("candidate_only") is True and info.get("version")==VERSION
+                and info.get("source_commit")==m["source_commit"]
+                and info.get("source_archive_sha256")==m["archive_sha256"]
+                and HEX40.fullmatch(info.get("sdk_commit",""))
+                and HEX40.fullmatch(info.get("installer_commit","")),
+                "archive build provenance does not match imported SDK")
     return m
 
 

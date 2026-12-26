@@ -111,6 +111,18 @@ class SDKTest(unittest.TestCase):
         manifest.write_text(json.dumps(components))
         with self.assertRaisesRegex(ValueError,"fallback component SHA mismatch"):
             sdk.verify_tree(self.root)
+    def test_archive_build_info_consistency(self):
+        sdk.import_zip(self.archive,sdk.digest(self.archive),COMMIT,self.root)
+        info={"candidate_only":True,"version":sdk.VERSION,"source_commit":COMMIT,
+              "source_archive_sha256":sdk.digest(self.archive),"sdk_commit":"d"*40,
+              "installer_commit":"e"*40}
+        target=self.root/"sdk-build-info.json"
+        target.write_text(json.dumps(info))
+        sdk.verify_tree(self.root)
+        info["source_commit"]="c"*40
+        target.write_text(json.dumps(info))
+        with self.assertRaisesRegex(ValueError,"archive build provenance"):
+            sdk.verify_tree(self.root)
     def test_wrong_mac_archive(self):
         with self.assertRaisesRegex(ValueError,"not universal"):
             sdk.verify_archive(ar(fake_obj("coff64")),"universal")

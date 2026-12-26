@@ -22,6 +22,22 @@ cp -R cmake include lib demo man doc .vscode "$DIR/"
 cp CMakeLists.txt README.md CHANGELOG.md version.txt source-commit.txt source-submodules.txt artifact-provenance.json egelogo.jpg "$DIR/"
 if [[ -f component-provenance.json ]]; then cp component-provenance.json "$DIR/"; fi
 cp README.md "$DIR/说明.txt"
+# Retain the SDK revision and installer pin, separately from imported core
+# component provenance. This is a candidate manifest, not publication approval.
+python3 - "$DIR" "$(git rev-parse HEAD)" <<'METADATA'
+import json, pathlib, re, sys
+root=pathlib.Path(sys.argv[1]); sdk_commit=sys.argv[2]
+installer=re.search(r'^INSTALLER_SHA=([0-9a-f]{40})$', pathlib.Path("build-installer.sh").read_text(), re.M)
+workflow=pathlib.Path(".github/workflows/release.yml").read_text()
+if not installer or workflow.count(installer.group(1)) != 2:
+    raise SystemExit("Installer pin mismatch between build script and workflow")
+provenance=json.loads((root/"artifact-provenance.json").read_text())
+info={"candidate_only":True, "version":provenance["version"],
+      "sdk_commit":sdk_commit,"source_commit":provenance["source_commit"],
+      "source_archive_sha256":provenance["archive_sha256"],
+      "installer_commit":installer.group(1)}
+(root/"sdk-build-info.json").write_text(json.dumps(info,sort_keys=True,indent=2)+"\n")
+METADATA
 mkdir -p "$DIR/scripts" "$DIR/tests"
 cp scripts/sdk_artifacts.py "$DIR/scripts/"
 cp -R tests/consumer "$DIR/tests/"

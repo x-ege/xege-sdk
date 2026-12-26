@@ -1,37 +1,46 @@
-name: XEGE Win32 reinitialize from control callback QA
+name: XEGE Win32 fixed control callback QA
 on:
   push:
-    branches: [qa/26.12-win32-reinit-callback]
+    branches: [qa/26.12-win32-reinit-fixed]
 permissions:
   contents: read
 jobs:
   callback:
     runs-on: windows-latest
-    timeout-minutes: 6
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - name: Verify exact frozen SDK
+      - uses: actions/checkout@v4
+        with:
+          repository: x-ege/xege
+          ref: '5e79582907fef39c1142776b63795e6fb98bf813'
+          submodules: recursive
+          persist-credentials: false
+          path: exact-core
+      - name: Verify product source
         shell: pwsh
         run: |
-          $base='1a12b36cf2eeea819b7705922918a99ea1c9840a'
-          if ((git rev-parse HEAD^) -ne $base) {throw 'Unexpected SDK base'}
-          if ((Get-Content source-commit.txt -Raw).Trim() -ne 'c61b0e2aee0f41a9c77fcaeff7b2f873842aca0e') {throw 'Unexpected core'}
-          python scripts/sdk_artifacts.py verify
-      - name: Native MSVC build and bounded real-window callback
+          if ((git -C exact-core rev-parse HEAD) -ne '5e79582907fef39c1142776b63795e6fb98bf813') {throw 'Unexpected source'}
+          git -C exact-core submodule status --recursive
+          if (git -C exact-core status --porcelain) {throw 'Product source dirty'}
+      - name: Compile exact source product and genuine regression
         shell: pwsh
         run: |
-          $build=Join-Path $env:RUNNER_TEMP 'reinit-callback'
-          New-Item -ItemType Directory qa-evidence -Force | Out-Null
-          cmake -S qa/reinit-callback -B $build -A x64 "-DEGE_SDK_DIR=$pwd" 
+          $build=Join-Path $env:RUNNER_TEMP 'reinit-fixed'
+          cmake -S qa/reinit-callback -B $build -A x64 "-DXEGE_SOURCE_DIR=$pwd/exact-core"
           if ($LASTEXITCODE) {throw 'configure failed'}
-          cmake --build $build --config Release --parallel 2
+          cmake --build $build --config Release --parallel 4 --target reinit_callback ege_win32_public_reinitialize_window ege_win32_window_evidence ege_random_contract
           if ($LASTEXITCODE) {throw 'build failed'}
+      - name: Same public fixture and existing integrated native tests
+        shell: pwsh
+        run: |
+          $build=Join-Path $env:RUNNER_TEMP 'reinit-fixed'
+          New-Item -ItemType Directory qa-evidence -Force | Out-Null
           $stdout=Join-Path $pwd 'qa-evidence/callback.log'
           $stderr=Join-Path $pwd 'qa-evidence/callback-stderr.log'
-          $p=Start-Process -FilePath "$build/Release/reinit_callback.exe" -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr 
+          $p=Start-Process -FilePath "$build/Release/reinit_callback.exe" -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
           if (!$p.WaitForExit(8000)) {
             Get-Content $stdout
             $p.Kill()
@@ -41,9 +50,16 @@ jobs:
           Get-Content $stdout
           if($p.ExitCode -ne 0) {throw "Unexpected exit code $($p.ExitCode)"}
           if (!(Select-String -LiteralPath $stdout -SimpleMatch 'normal-exit')) {throw 'No final marker'}
+          ctest --test-dir $build -C Release -R '^(win32\.(public_reinitialize_window|window_evidence)|public\.random_contract)$' --output-on-failure --timeout 30 --no-tests=error
+          $ctestCode=$LASTEXITCODE
+          Copy-Item "$build/Testing/Temporary/LastTest.log" qa-evidence/ -ErrorAction SilentlyContinue
+          Get-ChildItem $build -Filter win32-window.bmp -Recurse | Copy-Item -Destination qa-evidence/ -Force
+          if($ctestCode) {throw "Integrated regression failed: $ctestCode"}
+          if(!(Test-Path qa-evidence/win32-window.bmp)){throw 'Missing actual GUI client capture'}
+          Get-FileHash qa-evidence/win32-window.bmp
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: win32-reinit-callback-c61b0e2
+          name: win32-reinit-callback-fixed-5e79582
           path: qa-evidence/
           retention-days: 14

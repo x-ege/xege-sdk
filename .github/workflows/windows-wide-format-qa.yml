@@ -1,0 +1,45 @@
+name: XEGE 26.12 Windows wide format regression QA
+on:
+  push:
+    branches: [qa/26.12-wide-format-win]
+permissions:
+  contents: read
+jobs:
+  wide:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact SDK
+        run: |
+          if ((git rev-parse HEAD^) -ne '4ea909f8854cf578e2a4935166f3d1fbe889327c') { throw 'Unexpected SDK parent' }
+          python scripts/sdk_artifacts.py verify
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - name: Native MSVC wide-format contract against frozen SDK
+        shell: pwsh
+        run: |
+          cl /nologo /utf-8 /EHsc /MD /Zc:__cplusplus /std:c++17 /Iinclude qa\wide_format_contract_test.cpp /Fe:wide-msvc.exe /link /LIBPATH:lib\msvc\x64 graphics.lib gdiplus.lib gdi32.lib imm32.lib msimg32.lib ole32.lib oleaut32.lib winmm.lib uuid.lib mf.lib mfplat.lib mfreadwrite.lib mfuuid.lib shlwapi.lib propsys.lib
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:EGE_HEADLESS='1'
+          .\wide-msvc.exe
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc
+      - name: Native MinGW wide-format contract against frozen SDK
+        shell: pwsh
+        run: |
+          $gpp="${{ steps.msys2.outputs.msys2-location }}\mingw64\bin\g++.exe"
+          if ((& $gpp -dumpfullversion) -ne '16.2.0') { throw 'Unexpected compiler' }
+          & $gpp -std=c++17 -D_FORTIFY_SOURCE=0 -Iinclude qa/wide_format_contract_test.cpp -Llib/mingw64 -lgraphics -lgdiplus -lgdi32 -limm32 -lmsimg32 -lole32 -loleaut32 -lwinmm -luuid -lmf -lmfplat -lmfreadwrite -lmfuuid -lshlwapi -lpropsys -static -o wide-mingw.exe
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}
+          $env:EGE_HEADLESS='1'
+          .\wide-mingw.exe
+          if ($LASTEXITCODE -ne 0) {exit $LASTEXITCODE}

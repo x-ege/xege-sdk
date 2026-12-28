@@ -1,14 +1,14 @@
 # XEGE 26.12 SDK：安装、编译和旧版兼容
 
-本说明针对 26.12.0 候选；它不是正式发行公告。请等对应版本获得单独批准并正式发布后，再从 [SDK Releases](https://github.com/x-ege/xege-sdk/releases) 下载。候选验收应使用已记录的准确 ZIP/7z、安装器和 SHA-256 清单。
+本说明针对 26.12.0。请从 [SDK Releases](https://github.com/x-ege/xege-sdk/releases) 下载已公开的版本化资产，并核对 ZIP/7z、安装器及 SHA-256 清单。核心 tag、草稿 Release 和候选 Actions 制品不能替代正式 SDK 下载。
 
 ## 支持矩阵
 
 | 目标 | 工具链与最低要求 | 预编译库 |
 |---|---|---|
 | Windows x64 / x86 | MSVC v142 14.29.30133+（VS2019 16.11，MSVC 19.29+；推荐 VS2022/VS2026）。实际链接器不可低于 14.29.30133；使用对应 Debug/Release DLL CRT（/MDd、/MD） | `lib/msvc/{x86,x64}/{graphics.lib,graphicsd.lib}` |
-| Windows x64 | 64 位 MinGW-w64；确认实际 GCC 版本、CRT 及线程/异常模型与构建记录相匹配，不同发行版的静态库不可随意互换；RedPanda/CLion/CodeBlocks 专用库均为 POSIX/MSVCRT/SEH | `lib/mingw64/libgraphics.a`（本候选 MSYS2 GCC 16.2.0 POSIX/MSVCRT/SEH）；`lib/redpanda`（GCC 11.4.0）、`lib/clion`（13.1.0）、`lib/codeblocks`（14.2.0），并须核对实际 CRT/线程/异常模型 |
-| Linux → Windows x64 | 显式指定 Windows MinGW 交叉工具链（本候选 Debian GCC 13-win32，win32/MSVCRT/SEH）与相应库；产物仍是 Windows PE，而不是 Linux 原生程序 | `lib/mingw-w64-debian/libgraphics.a` |
+| Windows x64 | 64 位 MinGW-w64；确认实际 GCC 版本、CRT 及线程/异常模型与构建记录相匹配，不同发行版的静态库不可随意互换；RedPanda/CLion/CodeBlocks 专用库均为 POSIX/MSVCRT/SEH | `lib/mingw64/libgraphics.a`（本版本 MSYS2 GCC 16.2.0 POSIX/MSVCRT/SEH）；`lib/redpanda`（GCC 11.4.0）、`lib/clion`（13.1.0）、`lib/codeblocks`（14.2.0），并须核对实际 CRT/线程/异常模型 |
+| Linux → Windows x64 | 显式指定 Windows MinGW 交叉工具链（本版本 Debian GCC 13-win32，win32/MSVCRT/SEH）与相应库；产物仍是 Windows PE，而不是 Linux 原生程序 | `lib/mingw-w64-debian/libgraphics.a` |
 | macOS | macOS 11+，AppleClang；arm64 和 x86_64 | `lib/macOS/libgraphics.a` (universal Mach-O) |
 | Linux | x86_64，GCC/Clang，开发依赖 Cairo、Xlib、pkg-config、Threads；运行于 X11 或 XWayland | `lib/linux/x86_64/libgraphics.a` (ELF) |
 
@@ -16,7 +16,7 @@ Win32 专属 API、控件、相机硬件以及旧操作系统的支持不能仅�
 
 ## Windows
 
-推荐直接使用 CMake 或支持且匹配的 Windows 安装器。安装器只修改用户选择的 IDE，并在安装/升级前确认对应工具链与完整候选资源。旧版本或自定义文件不满足安全卸载条件时不会强行删除；手工备份原工具链目录，再根据原版本说明操作。只有候选验证通过的工具链才列入安装器推荐项。
+推荐直接使用 CMake 或支持且匹配的 Windows 安装器。安装器只修改用户选择的 IDE，并在安装/升级前确认对应工具链与完整 SDK 资源。旧版本或自定义文件不满足安全卸载条件时不会强行删除；手工备份原工具链目录，再根据原版本说明操作。只有验证通过的工具链才列入安装器推荐项。
 
 MSVC 多配置构建示例（Visual Studio 命令提示符，合适的 v142 或更新工具集）：
 
@@ -77,7 +77,7 @@ CMake 按目标平台选择库。CLion/VS Code 使用明确支持 26.12 原生�
 
 - [25.11.0 原始 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0) 与 [25.11.1 原始安装器](https://github.com/x-ege/ege-installer/releases/tag/v25.11.1)。
 - VS2010、VS2017、未达 v142 14.29.30133 的较早 VS2019、Dev-C++、32 位 MinGW 和原历史跨平台方案请按原版本说明操作；旧工具链功能有限，尤其相机功能需要额外工具链条件。
-- 不从 26.12 候选倒拷库给 25.11，也不将 25.11 的二进制拷入/改名为 26.12。保持头文件及库整个版本匹配，已有旧版项目升级前先备份。
+- 不从 26.12 倒拷库给 25.11，也不将 25.11 的二进制拷入/改名为 26.12。保持头文件及库整个版本匹配，已有旧版项目升级前先备份。
 
 ## 验证和许可
 

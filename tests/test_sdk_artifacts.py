@@ -1,6 +1,7 @@
 import hashlib
 import tarfile
 import io
+import os
 import json
 from pathlib import Path
 import struct
@@ -279,6 +280,106 @@ esac
         source.write_bytes(buf.getvalue())
         with self.assertRaisesRegex(ValueError,"corresponding source commit mismatch"):
             sdk.verify_tree(self.root)
+    @unittest.skipIf(sys.platform=="win32", "shell entry point fixture uses POSIX executable")
+    def test_formal_shell_entrypoints(self):
+        # A test-only gh executable returns a recorded-shaped synthetic API run
+        # and copies the synthetic archive. Never touches GitHub or a real tag.
+        repo=Path(__file__).resolve().parents[1]
+        for file in ("release.sh","update-libs.sh","build-installer.sh",".gitignore"):
+            shutil.copy2(repo/file,self.root/file)
+        for file in ("scripts/sdk_artifacts.py", ".github/workflows/release.yml"):
+            dest=self.root/file; dest.parent.mkdir(parents=True,exist_ok=True); shutil.copy2(repo/file,dest)
+        for file in ("CMakeLists.txt","README.md","CHANGELOG.md","egelogo.jpg","说明.txt"):
+            (self.root/file).write_text("synthetic package fixture\n")
+        for dirname in ("cmake","man","doc",".vscode","tests/consumer"):
+            dest=self.root/dirname; dest.mkdir(parents=True); (dest/"test.txt").write_text("fixture")
+        def commit():
+            subprocess.run(["git","-C",str(self.root),"add","-A"],check=True)
+            subprocess.run(["git","-C",str(self.root),"-c","commit.gpgsign=false","-c","user.name=SDK Test","-c","user.email=test@example.invalid","commit","-qm","test fixture"],check=True)
+        commit()
+        bindir=self.base/"bin"; bindir.mkdir(); ghost=bindir/"gh"
+        ghost.write_text('''#!/usr/bin/env python3
+import json, os, shutil, sys
+from pathlib import Path
+settings=json.loads(Path(os.environ["SDK_TEST_GH_JSON"]).read_text())
+args=sys.argv[1:]
+if args[:3]==["api","--hostname","github.com"]:
+    print(json.dumps(settings[args[3]]))
+elif args[:7]==["run","download","123","--repo","github.com/x-ege/xege","--name","ege-release-26.12.0"] and args[7]=="--dir":
+    shutil.copyfile(settings["archive"],Path(args[8])/"ege-26.12.0.zip")
+else:
+    raise SystemExit("Unexpected fake gh invocation: "+str(args))
+'''); ghost.chmod(0o755)
+        config=self.base/"fake-run.json"
+        prefix="repos/x-ege/xege"
+        run_endpoint=prefix+"/actions/runs/123"
+        ref_endpoint=prefix+"/git/ref/tags/v26.12.0"
+        jobs_endpoint=run_endpoint+"/jobs?filter=latest&per_page=100"
+        valid={ref_endpoint:{"ref":"refs/tags/v26.12.0","object":{"type":"tag","sha":"d"*40}},
+               prefix+"/git/tags/"+"d"*40:{"object":{"type":"commit","sha":COMMIT}},
+               run_endpoint:{"id":123,"head_sha":COMMIT,"head_branch":"v26.12.0","event":"push","status":"completed","conclusion":"success","head_repository":{"full_name":"x-ege/xege"},"path":".github/workflows/release.yml"},
+               jobs_endpoint:{"total_count":1,"jobs":[{"name":"Publish Draft Release (validated tag only)","conclusion":"success"}]},"archive":str(self.archive)}
+        env=dict(os.environ,PATH=str(bindir)+os.pathsep+os.environ["PATH"],SDK_TEST_GH_JSON=str(config))
+        def shell(command,*args,success=True,error=None,env=env):
+            result=subprocess.run(["bash",str(self.root/command),*args],env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+            self.assertEqual(result.returncode==0,success,result.stdout)
+            if error: self.assertIn(error,result.stdout)
+            return result
+        def write(): config.write_text(json.dumps(valid))
+        write()
+        arguments=("--archive",str(self.archive),"--sha256",sdk.digest(self.archive),"--source-commit",COMMIT)
+        formal=(*arguments,"--formal-run-id","123")
+        # Candidate exact-version archive is still a candidate, never formal.
+        shell("update-libs.sh",*arguments); commit()
+        shell("release.sh","--formal",success=False,error="formal packaging requires an official core tag import")
+        shell("release.sh")
+        zpath=self.root/"ege-26.12.0.zip"
+        with zipfile.ZipFile(zpath) as z:
+            self.assertIs(json.loads(z.read("ege-26.12.0/sdk-build-info.json"))["candidate_only"],True)
+        for output in self.root.glob("ege-26.12.0*"):
+            if output.is_dir(): shutil.rmtree(output)
+            else: output.unlink()
+        original=(self.root/sdk.MANIFEST).read_bytes()
+        # Ref, run, and actual draft gate all independently reject.
+        for obj,key,value,error in (
+            (valid[prefix+"/git/tags/"+"d"*40]["object"],"sha","e"*40,"official tag does not resolve"),
+            (valid[run_endpoint],"head_branch","master","not a successful official core tag"),
+            (valid[run_endpoint],"conclusion","failure","not a successful official core tag"),
+            (valid[jobs_endpoint]["jobs"][0],"conclusion","skipped","official draft publication job did not succeed"),
+        ):
+            old=obj[key]; obj[key]=value; write()
+            shell("update-libs.sh",*formal,success=False,error=error)
+            self.assertEqual((self.root/sdk.MANIFEST).read_bytes(),original)
+            obj[key]=old
+        other=self.base/"other.zip"; other.write_bytes(b"wrong")
+        valid["archive"]=str(other); write()
+        shell("update-libs.sh",*formal,success=False,error="official workflow ZIP SHA-256 mismatch")
+        valid["archive"]=str(self.archive); write()
+        dev=self.dev_zip("26.12-dev-"+COMMIT[:7])
+        shell("update-libs.sh","--archive",str(dev),"--sha256",sdk.digest(dev),"--source-commit",COMMIT,"--formal-run-id","123",success=False,error="archive version mismatch")
+        self.assertEqual((self.root/sdk.MANIFEST).read_bytes(),original)
+        shell("update-libs.sh",*formal)
+        m=sdk.verify_tree(self.root); self.assertIs(m["candidate_only"],False); self.assertEqual(m["official_run_id"],123)
+        # A changed payload plus rewritten file hashes cannot pass formal online verification.
+        modified=self.root/"demo/sample.cpp"; initial=modified.read_bytes(); modified.write_text("fake")
+        m["files"]=sdk.file_hashes(self.root); (self.root/sdk.MANIFEST).write_text(json.dumps(m)); commit()
+        shell("release.sh","--formal",success=False,error="formal SDK payload does not match official core ZIP")
+        modified.write_bytes(initial); m["files"]=sdk.file_hashes(self.root); (self.root/sdk.MANIFEST).write_text(json.dumps(m)); commit()
+        shell("release.sh",success=False,error="formal SDK requires release.sh --formal")
+        shell("release.sh","--formal")
+        dest=self.base/"expanded"; dest.mkdir(); packaged=sdk.safe_zip_extract(zpath,dest)
+        sdk.verify_tree(packaged)  # offline verification requires no gh
+        info=json.loads((packaged/"sdk-build-info.json").read_text()); self.assertIs(info["candidate_only"],False)
+        self.assertEqual(info["source_tag"],"v26.12.0"); self.assertEqual(info["official_run_id"],123)
+        self.assertEqual(info["source_archive_sha256"],sdk.digest(self.archive))
+
+    def test_forged_formal_metadata_rejected(self):
+        sdk.import_zip(self.archive,sdk.digest(self.archive),COMMIT,self.root)
+        m=sdk.verify_tree(self.root); m["candidate_only"]=False
+        (self.root/sdk.MANIFEST).write_text(json.dumps(m))
+        with self.assertRaisesRegex(ValueError,"invalid formal provenance"):
+            sdk.verify_tree(self.root)
+
     def test_wrong_mac_archive(self):
         with self.assertRaisesRegex(ValueError,"not universal"):
             sdk.verify_archive(ar(fake_obj("coff64")),"universal")

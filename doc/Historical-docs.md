@@ -1,14 +1,14 @@
 # EGE 历史资料与版本导航
 
-此索引保留历史内容和原作者贡献，不移动旧文档路径，避免已发布教程或书签失效。新原生版本的安装条件、实际 API 签名及候选验收不能从旧文章推导。
+此索引保留历史内容和原作者贡献，不移动旧文档路径，避免已发布教程或书签失效。新原生版本的安装条件、实际 API 签名及验收不能从旧文章推导。
 
-## 当前 26.12 候选
+## 当前 26.12
 
 - [安装、工具链与迁移](Installation-26.12.md)
 - [版本公告](Release-notes.md)；[CHANGELOG](../CHANGELOG.md)
 - [当前精确 API 头文件](../include/ege.h)
 - [SDK README](../README.md)，对应源归档、许可、toolchain/provenance 信息
-- [正式发布列表](https://github.com/x-ege/xege-sdk/releases)：候选不是正式下载公告。
+- [正式发布列表](https://github.com/x-ege/xege-sdk/releases)：仅公开发行的版本化资产作为正式下载入口。
 
 ## 独立旧版渠道
 

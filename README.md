@@ -3,7 +3,7 @@
 [![GitHub Release](https://img.shields.io/github/v/release/x-ege/xege-sdk)](https://github.com/x-ege/xege-sdk/releases)
 [![License](https://img.shields.io/badge/License-LGPL--2.1-blue.svg)](LICENSE)
 
-EGE (Easy Graphics Engine) 是面向 C/C++ 初学者的简易绘图库。26.12 SDK 候选目标为 Windows GDI/GDI+、macOS CoreGraphics/AppKit 与 Linux Cairo/Xlib 原生后端。
+EGE (Easy Graphics Engine) 是面向 C/C++ 初学者的简易绘图库。26.12 SDK 使用 Windows GDI/GDI+、macOS CoreGraphics/AppKit 与 Linux Cairo/Xlib 原生后端。
 
 **本仓库为 EGE 预编译 SDK 发布仓库**，包含头文件、预编译静态库和示例程序。源代码仓库请访问 [x-ege/xege](https://github.com/x-ege/xege)。
 
@@ -33,7 +33,7 @@ int main()
 
 ### 方式一：Windows 使用安装器（推荐）
 
-从 [GitHub Releases](https://github.com/x-ege/xege-sdk/releases) 下载已正式发布并适合工具链的安装器。26.12.0 目前为候选，不应把候选链接当成正式下载。Windows 安装器仅对明确支持的编译器配置安装；旧版文件/自定义文件不会被贸然卸载。
+从 [GitHub Releases](https://github.com/x-ege/xege-sdk/releases) 下载已正式发布并适合工具链的安装器。26.12.0 已验证正式标签来源；公开下载以 SDK Releases 中可用的版本化资产为准。不要将 Actions 制品或核心草稿 Release 当成正式 SDK 下载。Windows 安装器仅对明确支持的编译器配置安装；旧版文件/自定义文件不会被贸然卸载。
 
 详细安装教程请参考 [EGE 安装使用教程](https://github.com/x-ege/ege-installer/blob/master/INSTALLATION.md)。
 
@@ -60,7 +60,7 @@ add_executable(my_app main.cpp)
 target_link_libraries(my_app PRIVATE EGE::EGE)
 ```
 
-使用 macOS 时如需设置最低部署目标，在 `project()` 之前设置 `CMAKE_OSX_DEPLOYMENT_TARGET` 至少为 `11.0`。Linux 的 Cairo/X11 是系统动态依赖，SDK 自身为原生静态库。Windows MinGW 以 64 位为主，默认 `mingw64`，需对应具体发行版时可设置 `-DEGE_MINGW_VARIANT=redpanda`、`clion` 或 `codeblocks`。这三种专用 Windows MinGW 归档均对应 x86_64-w64-mingw32、POSIX/MSVCRT/SEH；具体环境见每个目录的 toolchain.json。本候选通用 mingw64 为 MSYS2 GCC 16.2.0 (POSIX/MSVCRT/SEH)，Linux→Windows 交叉库为 Debian GCC 13-win32 (win32/MSVCRT/SEH)；不得默认认为当前最新工具链与此一致。需要从 Linux 交叉编译 **Windows** 时，必须显式配置 Windows toolchain 和 `-DEGE_MINGW_VARIANT=mingw-w64-debian`；不代表 Linux 原生构建。
+使用 macOS 时如需设置最低部署目标，在 `project()` 之前设置 `CMAKE_OSX_DEPLOYMENT_TARGET` 至少为 `11.0`。Linux 的 Cairo/X11 是系统动态依赖，SDK 自身为原生静态库。Windows MinGW 以 64 位为主，默认 `mingw64`，需对应具体发行版时可设置 `-DEGE_MINGW_VARIANT=redpanda`、`clion` 或 `codeblocks`。这三种专用 Windows MinGW 归档均对应 x86_64-w64-mingw32、POSIX/MSVCRT/SEH；具体环境见每个目录的 toolchain.json。本版本通用 mingw64 为 MSYS2 GCC 16.2.0 (POSIX/MSVCRT/SEH)，Linux→Windows 交叉库为 Debian GCC 13-win32 (win32/MSVCRT/SEH)；不得默认认为当前最新工具链与此一致。需要从 Linux 交叉编译 **Windows** 时，必须显式配置 Windows toolchain 和 `-DEGE_MINGW_VARIANT=mingw-w64-debian`；不代表 Linux 原生构建。
 
 ## 支持的开发环境
 
@@ -75,7 +75,7 @@ target_link_libraries(my_app PRIVATE EGE::EGE)
 | 老版本 Visual Studio | VS2010、VS2017 和较老 VS2019 等 | 请使用独立 [25.11 历史 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0)，不混装 |
 | [Dev-C++](https://sourceforge.net/projects/orwelldevcpp/) | 历史版本 | 使用 25.11 历史 SDK；26.12 不搭载 Dev-C++ 旧库 |
 
-**原生跨平台（26.12 候选）**：macOS 11+（arm64/x86_64 universal，Mach-O）与 Linux x86_64（ELF）。不使用 Wine。当前 Linux SDK 仅 x86_64；其它架构请自行从源码编译。Win32 专属接口不是三平台通用 API；旧 GMP 分形 demo 使用 Win32 窗口 API，默认不编译；仅在 Windows 有兼容 GMP 时显式启用。旧插件可能仍指向 Wine 配置；请使用已确认原生支持的插件版本或直接 CMake。
+**原生跨平台（26.12）**：macOS 11+（arm64/x86_64 universal，Mach-O）与 Linux x86_64（ELF）。不使用 Wine。当前 Linux SDK 仅 x86_64；其它架构请自行从源码编译。Win32 专属接口不是三平台通用 API；旧 GMP 分形 demo 使用 Win32 窗口 API，默认不编译；仅在 Windows 有兼容 GMP 时显式启用。旧插件可能仍指向 Wine 配置；请使用已确认原生支持的插件版本或直接 CMake。
 
 ## SDK 目录结构
 
@@ -116,9 +116,9 @@ xege-sdk/
 
 ## 版本更新说明
 
-### 26.12.0 候选（尚未正式发布）
+### 26.12.0
 
-此候选导入已合入核心主干 a65315017ea7b5794a4634aef0583992356042e7 的完整 GitHub Actions [构建产物](https://github.com/x-ege/xege/actions/runs/52019884942/artifacts/17940886097)，包括托管构建的 Windows、macOS universal 和 Linux 原生库。原始候选 ZIP 版本标记为 26.12-dev-a653150，SDK 头文件和规范版本为 26.12.0。详见 `artifact-provenance.json` 中的原始归档 SHA-256、版本标记、源 SHA 和候选专用标志；三平台验收与正式发布授权之前并非正式发布。
+本版本 SDK 导入来自核心标签 [`v26.12.0`](https://github.com/x-ege/xege/tree/v26.12.0) 的固定提交 `a65315017ea7b5794a4634aef0583992356042e7`，由 [GitHub Actions 正式标签工作流](https://github.com/x-ege/xege/actions/runs/52258116699) 构建 Windows、macOS universal 和 Linux 原生库。原始 ZIP 版本为 26.12.0，SHA-256、源提交、标签和运行 ID 记录在 `artifact-provenance.json` 中。这里的 `candidate_only: false` 表示已经验证正式标签来源，并不代表已公开 SDK Release 或商店发行；公开状态以 [SDK Releases](https://github.com/x-ege/xege-sdk/releases) 为准。
 
 更多 26.12 变更见 [CHANGELOG](CHANGELOG.md) 与 [安装和工具链指南](doc/Installation-26.12.md)。
 
@@ -146,9 +146,11 @@ xege-sdk/
 
 ## 许可证和对应源码
 
-EGE 核心仓库的 [GNU LGPL-2.1](LICENSE) 原始许可证与第三方组件的原有授权均随包分发；参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `licenses/`。本候选不改变原有代码/依赖授权。此前 `src/random.cpp` 的历史 AGPL 声明仍在来源记录和第三方声明中保留；候选改为独立的标准库 MT19937 实现，不应据此推断历史发布或其他材料的授权问题已经解决，正式发布前仍须维护者复核。查看对应完整源码和准确子模块版本见 `source-commit.txt`、`source-submodules.txt` 及 [源代码仓库](https://github.com/x-ege/xege)；对应完整源码（含固定 ccap 子模块）随包 `source/xege-26.12.0-source.tar.gz`。分发或静态链接应用时，应遵守 LGPL 2.1 的相关义务（包括适用的对应源码/重新链接要求），以许可证全文为准。
+EGE 核心仓库的 [GNU LGPL-2.1](LICENSE) 原始许可证与第三方组件的原有授权均随包分发；参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `licenses/`。本版本不改变原有代码/依赖授权。此前 `src/random.cpp` 的历史 AGPL 声明仍在来源记录和第三方声明中保留；本版本改为独立的标准库 MT19937 实现，不应据此推断历史发布或其他材料的授权问题已经解决，正式发布前仍须维护者复核。查看对应完整源码和准确子模块版本见 `source-commit.txt`、`source-submodules.txt` 及 [源代码仓库](https://github.com/x-ege/xege)；对应完整源码（含固定 ccap 子模块）随包 `source/xege-26.12.0-source.tar.gz`。分发或静态链接应用时，应遵守 LGPL 2.1 的相关义务（包括适用的对应源码/重新链接要求），以许可证全文为准。
 
-## 发布候选构建（维护者）
+## 发布构建（维护者）
+
+### 候选构建（独立预演）
 
 请从经过审核的核心固定 commit 导出的合并 ZIP，获得可信 CI 输出的 SHA-256 和完整源 commit；不再从 Jenkins `lastSuccessfulBuild` 拉取。
 
@@ -159,6 +161,18 @@ python3 scripts/sdk_artifacts.py verify
 
 主干自动推送构建生成的 `<version>-dev-<7位SHA>` 仅在明确使用 `--allow-dev-candidate` 时接受，且必须与给定完整源 SHA 前缀和头文件版本一致；仅规范化 SDK 的版本文本、对应源码包文件名，源码包与各库字节保持完全不变，原始 ZIP 摘要和标记仍保留。正式发布需从正式标签的独立构建产物重新导入验证，不使用此选项。
 
-导入会检查 archive hash、源 SHA、头文件版本及所有指定平台库的对象格式／架构，保存 `artifact-provenance.json` 与源 commit/submodule 文件。只在验证通过后替换 SDK payload；本地修改未提交则拒绝覆盖。提交审核好的 payload 后，在干净工作树运行 `./release.sh` 产出本地 ZIP、可选 7z 和 SHA256SUMS。Windows 安装器通过固定 commit 的 `./build-installer.sh` 或 GitHub Actions 手动构建，只打包 Windows 库并生成候选 artifact；不会自动创建 GitHub Release。安装器实际支持矩阵需单独验收。
+导入会检查 archive hash、源 SHA、头文件版本及所有指定平台库的对象格式／架构，保存 `artifact-provenance.json` 与源 commit/submodule 文件。只在验证通过后替换 SDK payload；本地修改未提交则拒绝覆盖。候选导入提交审核后，在干净工作树运行 `./release.sh` 产出本地 ZIP、可选 7z 和 SHA256SUMS；正式标签来源的 SDK 不接受无参数的候选打包命令。Windows 安装器通过固定 commit 的 `./build-installer.sh` 或 GitHub Actions 手动构建，只打包 Windows 库并生成候选 artifact；不会自动创建 GitHub Release。安装器实际支持矩阵需单独验收。
+
+### 正式来源构建（公开发行仍需独立批准）
+
+正式发行包需要显式使用已成功完成的核心 `v26.12.0` 标签发布工作流运行 ID（不是 PR、主干或手动测试构建）。`gh` 需能读取 `github.com/x-ege/xege` 的运行记录及制品：
+
+```bash
+./update-libs.sh --archive /path/to/ege-26.12.0.zip --sha256 <64位SHA256> --source-commit <40位core-commit> --formal-run-id <核心标签运行ID>
+# 审查变更与正式来源，提交 payload 后在干净工作树执行：
+./release.sh --formal
+```
+
+正式导入会额外核实标签解析后的 commit、成功的发布工作流及草稿 Release 任务，并独立下载该次运行的合并 ZIP 比对哈希；不接受 dev 或 fallback 产物。正式打包再次对照该运行的原始 ZIP 验证 SDK 中的文件，随后写入非候选标记、标签和运行 ID。普通 `verify`、消费者及安装器的既有离线验证路径仍不需要 GitHub 连接。以上命令只产出本地制品，并不执行 tag、push 或公开发布；安装器签名与各渠道的发布、下载验收独立进行。正式导入与打包需要原始 Actions 运行制品仍可下载：本次核心合并制品当前预计 2027-03-28 到期。应提前保留原始 ZIP 与 SHA-256 作为审计证据；本地副本不是正式模式的自动信任来源，制品不可用时正式模式会拒绝继续。
 
 注意：SHA-256 必须来自可信固定源 commit 的构建记录，而非与文件同来源的任意不可信文本。导入不替代独立 GUI 验收。旧 VS2010、Dev-C++ 库不会被重新标记为新版本。历史 Win32 GMP 示例不在默认 demo 构建矩阵内；仅在 Windows 配备与当前编译/静态链接参数兼容的 GMP 后使用 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON` 显式启用。

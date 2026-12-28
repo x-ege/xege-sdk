@@ -148,7 +148,7 @@ xege-sdk/
 
 EGE 核心仓库的 [GNU LGPL-2.1](LICENSE) 原始许可证与第三方组件的原有授权均随包分发；参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `licenses/`。本候选不改变原有代码/依赖授权。此前 `src/random.cpp` 的历史 AGPL 声明仍在来源记录和第三方声明中保留；候选改为独立的标准库 MT19937 实现，不应据此推断历史发布或其他材料的授权问题已经解决，正式发布前仍须维护者复核。查看对应完整源码和准确子模块版本见 `source-commit.txt`、`source-submodules.txt` 及 [源代码仓库](https://github.com/x-ege/xege)；对应完整源码（含固定 ccap 子模块）随包 `source/xege-26.12.0-source.tar.gz`。分发或静态链接应用时，应遵守 LGPL 2.1 的相关义务（包括适用的对应源码/重新链接要求），以许可证全文为准。
 
-## 发布候选构建（维护者）
+## 发布构建（维护者）
 
 请从经过审核的核心固定 commit 导出的合并 ZIP，获得可信 CI 输出的 SHA-256 和完整源 commit；不再从 Jenkins `lastSuccessfulBuild` 拉取。
 
@@ -160,5 +160,15 @@ python3 scripts/sdk_artifacts.py verify
 主干自动推送构建生成的 `<version>-dev-<7位SHA>` 仅在明确使用 `--allow-dev-candidate` 时接受，且必须与给定完整源 SHA 前缀和头文件版本一致；仅规范化 SDK 的版本文本、对应源码包文件名，源码包与各库字节保持完全不变，原始 ZIP 摘要和标记仍保留。正式发布需从正式标签的独立构建产物重新导入验证，不使用此选项。
 
 导入会检查 archive hash、源 SHA、头文件版本及所有指定平台库的对象格式／架构，保存 `artifact-provenance.json` 与源 commit/submodule 文件。只在验证通过后替换 SDK payload；本地修改未提交则拒绝覆盖。提交审核好的 payload 后，在干净工作树运行 `./release.sh` 产出本地 ZIP、可选 7z 和 SHA256SUMS。Windows 安装器通过固定 commit 的 `./build-installer.sh` 或 GitHub Actions 手动构建，只打包 Windows 库并生成候选 artifact；不会自动创建 GitHub Release。安装器实际支持矩阵需单独验收。
+
+正式发行包需要显式使用已成功完成的核心 `v26.12.0` 标签发布工作流运行 ID（不是 PR、主干或手动测试构建）。`gh` 需能读取 `github.com/x-ege/xege` 的运行记录及制品：
+
+```bash
+./update-libs.sh --archive /path/to/ege-26.12.0.zip --sha256 <64位SHA256> --source-commit <40位core-commit> --formal-run-id <核心标签运行ID>
+# 审查变更与正式来源，提交 payload 后在干净工作树执行：
+./release.sh --formal
+```
+
+正式导入会额外核实标签解析后的 commit、成功的发布工作流及草稿 Release 任务，并独立下载该次运行的合并 ZIP 比对哈希；不接受 dev 或 fallback 产物。正式打包再次对照该运行的原始 ZIP 验证 SDK 中的文件，随后写入非候选标记、标签和运行 ID。普通 `verify`、消费者及安装器的既有离线验证路径仍不需要 GitHub 连接。以上命令只产出本地制品，并不执行 tag、push 或公开发布；安装器签名与各渠道的发布、下载验收独立进行。
 
 注意：SHA-256 必须来自可信固定源 commit 的构建记录，而非与文件同来源的任意不可信文本。导入不替代独立 GUI 验收。旧 VS2010、Dev-C++ 库不会被重新标记为新版本。历史 Win32 GMP 示例不在默认 demo 构建矩阵内；仅在 Windows 配备与当前编译/静态链接参数兼容的 GMP 后使用 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON` 显式启用。

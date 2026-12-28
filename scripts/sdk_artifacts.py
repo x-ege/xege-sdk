@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Import a pinned, verified XEGE core ZIP and validate/stage SDK candidates."""
+"""Import a pinned, verified XEGE core ZIP and validate/stage SDK builds."""
 import argparse
+from contextlib import contextmanager
 import hashlib
 import json
 import os
@@ -32,6 +33,9 @@ REQUIRED = {
 }
 HEX40 = re.compile(r"[0-9a-f]{40}\Z")
 HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+CORE_REPO = "x-ege/xege"
+CORE_TAG = f"v{VERSION}"
+CORE_WORKFLOW = ".github/workflows/release.yml"
 
 
 def require(condition, message):
@@ -257,9 +261,76 @@ def file_hashes(root):
     return files
 
 
+def gh_api(endpoint):
+    return json.loads(subprocess.run(["gh", "api", "--hostname", "github.com", endpoint],
+                                     check=True, text=True, stdout=subprocess.PIPE).stdout)
+
+
+def check_formal_provenance(manifest, root):
+    require("candidate_only" not in manifest or type(manifest["candidate_only"]) is bool, "invalid candidate marker")
+    formal = "official_run_id" in manifest or "source_tag" in manifest or manifest.get("candidate_only") is False
+    if formal:
+        require(manifest.get("candidate_only") is False and manifest.get("source_tag")==CORE_TAG
+                and type(manifest.get("official_run_id")) is int and manifest["official_run_id"]>0
+                and "source_archive_version" not in manifest and not (root/COMPONENTS).exists(),
+                "invalid formal provenance (dev/fallback inputs are candidate-only)")
+    return formal
+
+
+@contextmanager
+def official_archive(run_id, commit, sha):
+    """Resolve and download the exact successful official tag artifact, not latest."""
+    require(type(run_id) is int and run_id>0, "official workflow run ID must be positive")
+    require(HEX40.fullmatch(commit), "source commit must be a full lowercase Git SHA")
+    require(HEX64.fullmatch(sha), "archive SHA-256 must be a full lowercase hex digest")
+    repo=f"repos/{CORE_REPO}"
+    ref=gh_api(f"{repo}/git/ref/tags/{CORE_TAG}")
+    require(ref.get("ref")==f"refs/tags/{CORE_TAG}", "wrong official tag ref")
+    target=ref["object"]
+    # Support both lightweight and annotated tags (including nested tags).
+    for _ in range(8):
+        if target.get("type")!="tag": break
+        require(HEX40.fullmatch(target.get("sha", "")), "invalid annotated tag object")
+        target=gh_api(f"{repo}/git/tags/{target['sha']}")["object"]
+    require(target.get("type")=="commit" and target.get("sha")==commit,
+            "official tag does not resolve to requested core commit")
+    run=gh_api(f"{repo}/actions/runs/{run_id}")
+    require(run.get("id")==run_id and run.get("head_sha")==commit and run.get("head_branch")==CORE_TAG
+            and run.get("event")=="push" and run.get("status")=="completed" and run.get("conclusion")=="success"
+            and run.get("head_repository",{}).get("full_name")==CORE_REPO
+            and run.get("path") in (CORE_WORKFLOW,f"{CORE_WORKFLOW}@refs/tags/{CORE_TAG}"),
+            "not a successful official core tag release workflow")
+    jobs=gh_api(f"{repo}/actions/runs/{run_id}/jobs?filter=latest&per_page=100")
+    require(jobs.get("total_count")==len(jobs.get("jobs",[])), "incomplete official run job list")
+    require(any(j.get("name")=="Publish Draft Release (validated tag only)" and j.get("conclusion")=="success"
+                for j in jobs["jobs"]), "official draft publication job did not succeed")
+    with tempfile.TemporaryDirectory(prefix="ege-official-") as tmp:
+        subprocess.run(["gh", "run", "download", str(run_id), "--repo", f"github.com/{CORE_REPO}",
+                        "--name", f"ege-release-{VERSION}", "--dir", tmp], check=True)
+        archive=Path(tmp)/f"ege-{VERSION}.zip"
+        require(archive.is_file() and digest(archive)==sha, "official workflow ZIP SHA-256 mismatch")
+        yield archive
+
+
+def verify_formal_origin(root, manifest):
+    require(check_formal_provenance(manifest, root), "formal packaging requires an official core tag import")
+    with official_archive(manifest["official_run_id"],manifest["source_commit"],manifest["archive_sha256"]) as archive:
+        with tempfile.TemporaryDirectory(prefix="ege-official-extract-") as tmp:
+            source=safe_zip_extract(archive,Path(tmp))
+            check_payload(source,manifest["source_commit"])
+            require(not (source/COMPONENTS).exists(), "fallback core archive cannot be formal")
+            # The importer projects only the canonical libraries; raw toolchain
+            # directories in the official core ZIP are intentionally not shipped.
+            allowed=set(WINDOWS)|{"macOS","linux"}
+            expected={path:sha for path,sha in file_hashes(source).items()
+                      if not path.startswith("lib/") or path.split("/")[1] in allowed}
+            require(expected==manifest["files"], "formal SDK payload does not match official core ZIP")
+
+
 def verify_tree(root):
     m=json.loads((root/MANIFEST).read_text())
     require(m.get("version")==VERSION and HEX64.fullmatch(m.get("archive_sha256", "")), "invalid provenance manifest")
+    formal=check_formal_provenance(m,root)
     if "source_archive_version" in m:
         dev_base=VERSION[:-2] if VERSION.endswith(".0") else VERSION
         require(m.get("candidate_only") is True and
@@ -278,18 +349,22 @@ def verify_tree(root):
     build_info=root/"sdk-build-info.json"
     if build_info.is_file():
         info=json.loads(build_info.read_text())
-        require(info.get("candidate_only") is True and info.get("version")==VERSION
+        require(info.get("candidate_only") is (not formal) and info.get("version")==VERSION
                 and info.get("source_commit")==m["source_commit"]
                 and info.get("source_archive_sha256")==m["archive_sha256"]
                 and HEX40.fullmatch(info.get("sdk_commit",""))
                 and HEX40.fullmatch(info.get("installer_commit","")),
                 "archive build provenance does not match imported SDK")
+        if formal:
+            require(info.get("source_tag")==m["source_tag"] and info.get("official_run_id")==m["official_run_id"],
+                    "archive build provenance does not match official run")
     return m
 
 
-def import_zip(archive, sha, commit, root, allow_dev_candidate=False):
+def import_zip(archive, sha, commit, root, allow_dev_candidate=False, formal_run_id=None):
     require(HEX64.fullmatch(sha),"archive SHA-256 must be a full lowercase hex digest")
     require(digest(archive)==sha,"archive SHA-256 mismatch")
+    require(not (allow_dev_candidate and formal_run_id is not None), "formal import cannot allow dev candidates")
     # Make no SDK modifications until all validation is complete.
     status=subprocess.run(["git","-C",str(root),"status","--porcelain","--",*PAYLOAD,MANIFEST,COMPONENTS],check=True,text=True,stdout=subprocess.PIPE)
     require(not status.stdout.strip(),"SDK payload has local edits; preserve or commit them before import")
@@ -312,6 +387,10 @@ def import_zip(archive, sha, commit, root, allow_dev_candidate=False):
                 "archive version mismatch (exact master dev candidate requires explicit opt-in)")
         check_payload(src,commit,input_version)
         check_components(src,commit)
+        if formal_run_id is not None:
+            require(not (src/COMPONENTS).exists(), "fallback core archive cannot be formal")
+            with official_archive(formal_run_id,commit,sha):
+                pass  # The local ZIP already matches this independently retrieved ZIP.
         staged=tmp/"staged"; staged.mkdir()
         for item in PAYLOAD:
             if item=="lib":
@@ -330,6 +409,8 @@ def import_zip(archive, sha, commit, root, allow_dev_candidate=False):
         manifest={"version":VERSION,"source_commit":commit,"archive_sha256":sha,"files":file_hashes(staged)}
         if input_version != VERSION:
             manifest.update(source_archive_version=input_version, candidate_only=True)
+        if formal_run_id is not None:
+            manifest.update(candidate_only=False,source_tag=CORE_TAG,official_run_id=formal_run_id)
         (staged/MANIFEST).write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
         verify_tree(staged)
         backup=tmp/"backup"; backup.mkdir()
@@ -373,15 +454,26 @@ def main():
     imp.add_argument("--archive",type=Path,required=True,help="local verified merged ZIP from the pinned core commit")
     imp.add_argument("--sha256",required=True)
     imp.add_argument("--source-commit",required=True)
-    imp.add_argument("--allow-dev-candidate", action="store_true",
-                     help="accept exact master push dev marker for candidate packaging only")
-    sub.add_parser("verify")
+    import_mode=imp.add_mutually_exclusive_group()
+    import_mode.add_argument("--allow-dev-candidate", action="store_true",
+                             help="accept exact master push dev marker for candidate packaging only")
+    import_mode.add_argument("--formal-run-id", type=int,
+                             help="verify the exact official tag release workflow and its ZIP")
+    verify=sub.add_parser("verify")
+    verify_mode=verify.add_mutually_exclusive_group()
+    verify_mode.add_argument("--formal", action="store_true",
+                             help="require formal provenance and recheck exact official run and payload online")
+    verify_mode.add_argument("--candidate", action="store_true",
+                             help="require candidate provenance; formal packaging must be explicit")
     stage=sub.add_parser("stage-windows"); stage.add_argument("--output",type=Path,required=True)
     args=parser.parse_args()
     try:
-        if args.command=="import": import_zip(args.archive,args.sha256,args.source_commit,args.sdk_root,args.allow_dev_candidate)
+        if args.command=="import": import_zip(args.archive,args.sha256,args.source_commit,args.sdk_root,args.allow_dev_candidate,args.formal_run_id)
         elif args.command=="verify":
-            m=verify_tree(args.sdk_root); print(f"Verified SDK {VERSION} from core {m['source_commit']}")
+            m=verify_tree(args.sdk_root)
+            if args.formal: verify_formal_origin(args.sdk_root,m)
+            if args.candidate: require(not check_formal_provenance(m,args.sdk_root), "formal SDK requires release.sh --formal")
+            print(f"Verified SDK {VERSION} from core {m['source_commit']}")
         else: stage_windows(args.sdk_root,args.output)
     except (ValueError,OSError,KeyError,struct.error,zipfile.BadZipFile,tarfile.TarError,subprocess.CalledProcessError) as exc:
         parser.exit(1,f"SDK validation failed: {exc}\n")

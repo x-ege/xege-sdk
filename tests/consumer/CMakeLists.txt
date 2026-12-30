@@ -20,6 +20,9 @@ set_tests_properties(sdk-random-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1"
 # library rather than the core source tree.
 add_executable(sdk_wide_format_contract wide_format_contract_test.cpp)
 target_link_libraries(sdk_wide_format_contract PRIVATE EGE::EGE)
+if(MSVC)
+    target_compile_options(sdk_wide_format_contract PRIVATE /source-charset:utf-8)
+endif()
 add_test(NAME sdk-wide-format-contract COMMAND sdk_wide_format_contract)
 set_tests_properties(sdk-wide-format-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
 
@@ -29,6 +32,24 @@ if(APPLE OR (CMAKE_SYSTEM_NAME STREQUAL "Linux"))
         target_link_libraries(sdk_${contract}_contract PRIVATE EGE::EGE)
         add_test(NAME sdk-${contract}-contract COMMAND sdk_${contract}_contract)
         set_tests_properties(sdk-${contract}-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
+    endforeach()
+endif()
+
+# Independent MSVC applications choose different execution encodings. A
+# propagated /utf-8 or /source-charset option would conflict with at least one.
+if(MSVC)
+    foreach(encoding IN ITEMS utf8 cp1252)
+        add_executable(sdk_charset_${encoding} msvc_charset_contract_test.cpp)
+        target_link_libraries(sdk_charset_${encoding} PRIVATE EGE::EGE)
+        if(encoding STREQUAL "utf8")
+            target_compile_options(sdk_charset_${encoding} PRIVATE /utf-8)
+            target_compile_definitions(sdk_charset_${encoding} PRIVATE EGE_TEST_UTF8)
+        else()
+            target_compile_options(sdk_charset_${encoding} PRIVATE
+                /source-charset:utf-8 /execution-charset:.1252)
+        endif()
+        add_test(NAME sdk-charset-${encoding} COMMAND sdk_charset_${encoding})
+        set_tests_properties(sdk-charset-${encoding} PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
     endforeach()
 endif()
 

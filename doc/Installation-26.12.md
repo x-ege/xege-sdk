@@ -1,6 +1,6 @@
 # XEGE 26.12 SDK：安装、编译和旧版兼容
 
-本说明针对 26.12.0。请从 [SDK Releases](https://github.com/x-ege/xege-sdk/releases) 下载已公开的版本化资产，并核对 ZIP/7z、安装器及 SHA-256 清单。核心 tag、草稿 Release 和候选 Actions 制品不能替代正式 SDK 下载。
+本说明针对 26.12.0。请从 [SDK Releases](https://github.com/x-ege/xege-sdk/releases) 下载已公开的版本化资产，先核对 ZIP/7z、安装器与 SHA-256 清单，再解包或运行。核心 tag、草稿 Release 和候选 Actions 制品不能替代正式 SDK 下载。
 
 ## 支持矩阵
 
@@ -71,7 +71,7 @@ add_executable(my_app main.cpp)
 target_link_libraries(my_app PRIVATE EGE::EGE)
 ```
 
-CMake 按目标平台选择库。CLion/VS Code 使用明确支持 26.12 原生模式的插件版本；旧插件可能仍生成 Wine 或 MinGW 交叉配置。旧 Win32 GMP 分形示例默认不构建，有兼容 GMP 工具链的 Windows 使用者可显式开启 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON`。
+CMake 按目标平台选择库。`EGE::EGE` 不向应用传递编译器字符集选项。Windows 窄字符串接口默认使用系统 ANSI 代码页；自带 MSVC 示例使用 `/source-charset:utf-8` 保留旧执行字符集行为。自行使用 `/utf-8` 或其他 UTF-8 执行字符集设置的应用，应在相关窄字符串调用前执行 `ege::setcodepage(EGE_CODEPAGE_UTF8)`。不宜依赖非中文 Windows 的 ANSI 代码页表示中文，跨平台文本可使用 `L"中文"` 等宽字符串重载或显式匹配 UTF-8。CLion/VS Code 使用明确支持 26.12 原生模式的插件版本；旧插件可能仍生成 Wine 或 MinGW 交叉配置。旧 Win32 GMP 分形示例默认不构建，有兼容 GMP 工具链的 Windows 使用者可显式开启 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON`。
 
 ## 保留独立的 25.11 旧版渠道
 
@@ -81,4 +81,4 @@ CMake 按目标平台选择库。CLion/VS Code 使用明确支持 26.12 原生�
 
 ## 验证和许可
 
-解压后运行 `python3 scripts/sdk_artifacts.py verify` 检查版本、所有静态库架构和来源/文件哈希，并对照下载渠道提供的 SHA-256 清单。请保留 `artifact-provenance.json`、`source-commit.txt`、`source-submodules.txt` 和随包许可证及第三方声明。EGE 核心仓库的 GNU LGPL-2.1 原始许可证与第三方声明随包分发，参见 LICENSE、THIRD_PARTY_NOTICES.md、licenses/。对应源码包含于 source/xege-26.12.0-source.tar.gz；分发及静态链接应用应遵循适用的对应源码/重新链接要求和原许可证文本。
+先对照可信下载渠道提供的 SHA-256 清单核对压缩包，确认一致后再解压。解压后运行 `python3 scripts/sdk_artifacts.py verify` 检查版本、所有静态库架构和来源/文件哈希。请保留 `artifact-provenance.json`、`source-commit.txt`、`source-submodules.txt` 和随包许可证及第三方声明。EGE 核心仓库的 GNU LGPL-2.1 原始许可证与第三方声明随包分发，参见 LICENSE、THIRD_PARTY_NOTICES.md、licenses/。对应源码包含于 source/xege-26.12.0-source.tar.gz；分发及静态链接应用应遵循适用的对应源码/重新链接要求和原许可证文本。

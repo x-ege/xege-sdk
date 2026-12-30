@@ -67,7 +67,8 @@ if(WIN32)
         # ege.h uses #pragma comment(lib, ...) based on _DEBUG.
         target_link_directories(ege-sdk INTERFACE "${_ege_libdir}")
         target_link_libraries(ege-sdk INTERFACE "$<$<CONFIG:Debug>:graphicsd>" "$<$<NOT:$<CONFIG:Debug>>:graphics>")
-        target_compile_options(ege-sdk INTERFACE /utf-8 /D__STDC_LIMIT_MACROS /D_USE_MATH_DEFINES)
+        # Source and execution encodings are chosen by the consumer.
+        target_compile_options(ege-sdk INTERFACE /D__STDC_LIMIT_MACROS /D_USE_MATH_DEFINES)
         if(MSVC_VERSION GREATER_EQUAL 1914)
             target_compile_options(ege-sdk INTERFACE /Zc:__cplusplus)
         endif()

@@ -33,12 +33,19 @@ int main()
     const wchar_t wide[] = L"中文";
     const unsigned char bytes[] = {0xe4, 0xb8, 0xad, 0xe6, 0x96, 0x87, 0};
     ege::setcodepage(EGE_CODEPAGE_UTF8);
-#else
+#elif defined(EGE_TEST_CP1252)
     // The explicit execution charset is independent of the runner's ACP.
     const char text[] = "café";
     const wchar_t wide[] = L"café";
     const unsigned char bytes[] = {'c', 'a', 'f', 0xe9, 0};
     ege::setcodepage(1252);
+#else
+    // Default ACP is runner-specific; do not assume Chinese or CP1252.
+    // ASCII is representable across Windows ANSI code pages.
+    const char text[] = "ANSI";
+    const wchar_t wide[] = L"ANSI";
+    const unsigned char bytes[] = {'A', 'N', 'S', 'I', 0};
+    std::printf("Default ANSI code page: %u\n", static_cast<unsigned>(GetACP()));
 #endif
     if (sizeof(text) != sizeof(bytes) ||
         !std::equal(bytes, bytes + sizeof(bytes),

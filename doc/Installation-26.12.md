@@ -71,7 +71,7 @@ add_executable(my_app main.cpp)
 target_link_libraries(my_app PRIVATE EGE::EGE)
 ```
 
-CMake 按目标平台选择库。`EGE::EGE` 不向应用传递编译器字符集选项。Windows 窄字符串接口默认使用系统 ANSI 代码页；自带 MSVC 示例使用 `/source-charset:utf-8` 保留旧执行字符集行为。自行使用 `/utf-8` 或其他 UTF-8 执行字符集设置的应用，应在相关窄字符串调用前执行 `ege::setcodepage(EGE_CODEPAGE_UTF8)`。不宜依赖非中文 Windows 的 ANSI 代码页表示中文，跨平台文本可使用 `L"中文"` 等宽字符串重载或显式匹配 UTF-8。CLion/VS Code 使用明确支持 26.12 原生模式的插件版本；旧插件可能仍生成 Wine 或 MinGW 交叉配置。旧 Win32 GMP 分形示例默认不构建，有兼容 GMP 工具链的 Windows 使用者可显式开启 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON`。
+CMake 按目标平台选择库。`EGE::EGE` 不向应用传递编译器字符集选项。Windows 窄字符串接口默认使用系统 ANSI 代码页；自带 MSVC 示例默认使用 `/source-charset:utf-8` 保留旧执行字符集行为；显式选用 UTF-8 代码页的 `test_setviewport`、`graph_mouseball` 示例另设 UTF-8 执行字符集。自行使用 `/utf-8` 或其他 UTF-8 执行字符集设置的应用，应在相关窄字符串调用前执行 `ege::setcodepage(EGE_CODEPAGE_UTF8)`。不宜依赖非中文 Windows 的 ANSI 代码页表示中文，跨平台文本可使用 `L"中文"` 等宽字符串重载或显式匹配 UTF-8。CLion/VS Code 使用明确支持 26.12 原生模式的插件版本；旧插件可能仍生成 Wine 或 MinGW 交叉配置。旧 Win32 GMP 分形示例默认不构建，有兼容 GMP 工具链的 Windows 使用者可显式开启 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON`。
 
 ## 保留独立的 25.11 旧版渠道
 

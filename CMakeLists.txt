@@ -29,6 +29,12 @@ foreach(DEMO_SRC ${DEMO_SRCS})
     if(MSVC)
         # UTF-8 sources, historical Windows ANSI narrow-string execution encoding.
         target_compile_options(${DEMO_NAME} PRIVATE /source-charset:utf-8)
+        # These imported examples explicitly select EGE_CODEPAGE_UTF8 and
+        # pass narrow literals after that selection. Keep their encodings
+        # aligned without modifying the verified core demo payload.
+        if(DEMO_NAME STREQUAL "test_setviewport" OR DEMO_NAME STREQUAL "graph_mouseball")
+            target_compile_options(${DEMO_NAME} PRIVATE /execution-charset:utf-8)
+        endif()
     endif()
     if(WIN32 AND DEMO_NAME STREQUAL "game_cube_runner")
         target_compile_definitions(${DEMO_NAME} PRIVATE NOMINMAX)

@@ -62,6 +62,8 @@ target_link_libraries(my_app PRIVATE EGE::EGE)
 
 **文本编码：** `EGE::EGE` 不替应用设置编译器字符集。Windows 的窄字符串接口默认按系统 ANSI 代码页解码，SDK 自带 MSVC 示例默认仅使用 `/source-charset:utf-8` 读取源码，保留默认执行字符集；已显式选用 UTF-8 代码页的 `test_setviewport`、`graph_mouseball` 示例另设 UTF-8 执行字符集。若应用选用 `/utf-8`（或其他生成 UTF-8 窄字符串的工具链设置），请在使用相关窄字符串接口前调用 `ege::setcodepage(EGE_CODEPAGE_UTF8)`。无 BOM 的 UTF-8 源文件在非 UTF-8 Windows 上使用 MSVC 时，应对自己的目标显式设置 `/source-charset:utf-8`，宽字符串也需要正确解码源码。Windows ANSI 代码页不一定能表示中文；跨平台 Unicode 文本优先使用 API 的宽字符串重载（如 `L"中文"`），或显式使用匹配的 UTF-8 编码和代码页。
 
+**Windows MSVC 配置：** SDK 自带示例（包括显式开启的 GMP 示例）保留原有 `/MP`、Debug `/DDEBUG /MDd`、Release/RelWithDebInfo/MinSizeRel `/DNDEBUG /MD`（GMP 源码为 GBK）。`EGE::EGE` 不替独立应用设置这些选项。使用预编译 Debug 库的自定义项目应使有关翻译单元一致定义 `DEBUG`（`button` 等公共头使用该宏决定布局），Release 对应不定义 `DEBUG`；不要混用 `/UDEBUG` 或 `DEBUG=0` 规避布局约定，后者仍是已定义。选择对应 DLL CRT（`/MDd`、`/MD`）；自行配置、编译并链接项目时保持头文件、架构、库及运行时一致。
+
 使用 macOS 时如需设置最低部署目标，在 `project()` 之前设置 `CMAKE_OSX_DEPLOYMENT_TARGET` 至少为 `11.0`。Linux 的 Cairo/X11 是系统动态依赖，SDK 自身为原生静态库。Windows MinGW 以 64 位为主，默认 `mingw64`，需对应具体发行版时可设置 `-DEGE_MINGW_VARIANT=redpanda`、`clion` 或 `codeblocks`。这三种专用 Windows MinGW 归档均对应 x86_64-w64-mingw32、POSIX/MSVCRT/SEH；具体环境见每个目录的 toolchain.json。本版本通用 mingw64 和 Linux→Windows 交叉库的实际 GCC/CRT/线程/异常模型，以各自随包的 toolchain.json 为准；不得默认认为当前最新工具链与此一致。需要从 Linux 交叉编译 **Windows** 时，必须显式配置 Windows toolchain 和 `-DEGE_MINGW_VARIANT=mingw-w64-debian`；不代表 Linux 原生构建。
 
 ## 支持的开发环境
@@ -77,7 +79,7 @@ target_link_libraries(my_app PRIVATE EGE::EGE)
 | 老版本 Visual Studio | VS2010、VS2017 和较老 VS2019 等 | 请使用独立 [25.11 历史 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0)，不混装 |
 | [Dev-C++](https://sourceforge.net/projects/orwelldevcpp/) | 历史版本 | 使用 25.11 历史 SDK；27.01 不搭载 Dev-C++ 旧库 |
 
-**原生跨平台（27.01）**：macOS 11+（arm64/x86_64 universal，Mach-O）与 Linux x86_64（ELF）。不使用 Wine。当前 Linux SDK 仅 x86_64；其它架构请自行从源码编译。Win32 专属接口不是三平台通用 API；旧 GMP 分形 demo 使用 Win32 窗口 API，默认不编译；仅在 Windows 有兼容 GMP 时显式启用。旧插件可能仍指向 Wine 配置；请使用已确认原生支持的插件版本或直接 CMake。
+**原生跨平台（27.01）**：macOS 11+（arm64/x86_64 universal，Mach-O）与 Linux x86_64（ELF）。不使用 Wine。当前 Linux SDK 仅 x86_64；其它架构请自行从源码编译。Win32 专属接口不是三平台通用 API；旧 GMP 分形 demo 使用 Win32 窗口 API，与 25.11 的自动探测不同，默认不编译；仅在 Windows 有兼容 GMP 时显式启用。旧插件可能仍指向 Wine 配置；请使用已确认原生支持的插件版本或直接 CMake。
 
 ## SDK 目录结构
 
@@ -137,7 +139,7 @@ xege-sdk/
 - 🎯 **输入增强** - 支持鼠标双击检测、扩展键（XBUTTON1/2）、快速按键检测（keypress/keyrelease/keyrepeat）
 - ⚡ **性能提升** - 图像默认格式改为预乘 Alpha（PRGB32），显著提升渲染效率
 - 🔧 **Debug/Release 库分离** - MSVC 提供独立的 `graphics.lib` 和 `graphicsd.lib`，自动选择
-- 📦 **MSVC 库整合** - VS2017-2026 统一使用相同静态库，减少包体积约 50MB
+- 📦 **MSVC 库整合** - v142 14.29.30133+（VS2019 16.11 及以后）统一使用相同静态库，减少包体积约 50MB
 - 🎮 **新增示例** - 五子棋（AI 对战）、排序可视化、函数绘制、A* 寻路、Boids 群集、生命游戏等
 
 **完整更新记录：**
@@ -177,4 +179,4 @@ python3 scripts/sdk_artifacts.py verify
 
 正式导入会额外核实标签解析后的 commit、成功的发布工作流及草稿 Release 任务，并独立下载该次运行的合并 ZIP 比对哈希；不接受 dev 或 fallback 产物。正式打包再次对照该运行的原始 ZIP 验证 SDK 中的文件，随后写入非候选标记、标签和运行 ID。普通 `verify`、消费者及安装器的既有离线验证路径仍不需要 GitHub 连接。以上命令只产出本地制品，并不执行 tag、push 或公开发布；安装器签名与各渠道的发布、下载验收独立进行。正式导入与打包需要原始 Actions 运行制品仍可下载：到期时间以对应新核心运行的制品记录为准。应提前保留原始 ZIP 与 SHA-256 作为审计证据；本地副本不是正式模式的自动信任来源，制品不可用时正式模式会拒绝继续。
 
-注意：SHA-256 必须来自可信固定源 commit 的构建记录，而非与文件同来源的任意不可信文本。导入不替代独立 GUI 验收。旧 VS2010、Dev-C++ 库不会被重新标记为新版本。历史 Win32 GMP 示例不在默认 demo 构建矩阵内；仅在 Windows 配备与当前编译/静态链接参数兼容的 GMP 后使用 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON` 显式启用。
+注意：SHA-256 必须来自可信固定源 commit 的构建记录，而非与文件同来源的任意不可信文本。导入不替代独立 GUI 验收。旧 VS2010、Dev-C++ 库不会被重新标记为新版本。历史 Win32 GMP 示例不在默认 demo 构建矩阵内（25.11 曾自动探测 GMP）；仅在 Windows 配备与当前编译/静态链接参数兼容的 GMP 后使用 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON` 显式启用。

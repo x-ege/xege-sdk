@@ -18,6 +18,21 @@ message(STATUS "DEMO_SRCS: ${DEMO_SRCS}")
 
 add_custom_target(demos)
 
+# These flags belonged to the historical SDK-owned demo targets. Preserve
+# that scope; EGE::EGE must not impose them on independent consumers.
+function(_ege_configure_msvc_demo target source_charset)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE
+            "/source-charset:${source_charset}"
+            /MP
+            "$<$<CONFIG:Debug>:/DDEBUG>"
+            "$<$<CONFIG:Release>:/DNDEBUG>"
+            "$<$<CONFIG:RelWithDebInfo>:/DNDEBUG>"
+            "$<$<CONFIG:MinSizeRel>:/DNDEBUG>"
+            "$<IF:$<CONFIG:Debug>,/MDd,/MD>")
+    endif()
+endfunction()
+
 foreach(DEMO_SRC ${DEMO_SRCS})
     message(STATUS "DEMO_SRC: ${DEMO_SRC}")
     get_filename_component(DEMO_NAME ${DEMO_SRC} NAME_WE)
@@ -26,9 +41,9 @@ foreach(DEMO_SRC ${DEMO_SRCS})
     endif()
     add_executable(${DEMO_NAME} ${DEMO_SRC})
     target_link_libraries(${DEMO_NAME} PRIVATE EGE::EGE)
+    # UTF-8 sources, historical Windows ANSI narrow-string execution encoding.
+    _ege_configure_msvc_demo(${DEMO_NAME} utf-8)
     if(MSVC)
-        # UTF-8 sources, historical Windows ANSI narrow-string execution encoding.
-        target_compile_options(${DEMO_NAME} PRIVATE /source-charset:utf-8)
         # These imported examples explicitly select EGE_CODEPAGE_UTF8 and
         # pass narrow literals after that selection. Keep their encodings
         # aligned without modifying the verified core demo payload.
@@ -84,11 +99,9 @@ if(WIN32 AND EGE_BUILD_LEGACY_GMP_DEMOS)
             get_filename_component(DEMO_NAME ${GMP_DEMO_SRC} NAME_WE)
             add_executable(${DEMO_NAME} ${GMP_DEMO_SRC})
             target_link_libraries(${DEMO_NAME} PRIVATE gmpxx gmp EGE::EGE)
-            if(MSVC)
-                # These three legacy demo sources retain their original GBK
-                # bytes; decode them privately without changing execution ACP.
-                target_compile_options(${DEMO_NAME} PRIVATE /source-charset:.936)
-            endif()
+            # These three legacy demo sources retain their original GBK
+            # bytes; decode them privately without changing execution ACP.
+            _ege_configure_msvc_demo(${DEMO_NAME} .936)
             add_dependencies(demos ${DEMO_NAME})
         endforeach()
     else()

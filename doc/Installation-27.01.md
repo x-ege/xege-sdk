@@ -73,6 +73,8 @@ target_link_libraries(my_app PRIVATE EGE::EGE)
 
 CMake 按目标平台选择库。`EGE::EGE` 不向应用传递编译器字符集选项。Windows 窄字符串接口默认使用系统 ANSI 代码页；自带 MSVC 示例默认使用 `/source-charset:utf-8` 保留旧执行字符集行为；显式选用 UTF-8 代码页的 `test_setviewport`、`graph_mouseball` 示例另设 UTF-8 执行字符集。自行使用 `/utf-8` 或其他 UTF-8 执行字符集设置的应用，应在相关窄字符串调用前执行 `ege::setcodepage(EGE_CODEPAGE_UTF8)`。无 BOM 的 UTF-8 源文件在非 UTF-8 Windows 上使用 MSVC 时，应对自己的目标显式设置 `/source-charset:utf-8`，宽字符串也需要正确解码源码。不宜依赖非中文 Windows 的 ANSI 代码页表示中文，跨平台文本可使用 `L"中文"` 等宽字符串重载或显式匹配 UTF-8。CLion/VS Code 使用明确支持 27.01 原生模式的插件版本；旧插件可能仍生成 Wine 或 MinGW 交叉配置。旧 Win32 GMP 分形示例默认不构建，有兼容 GMP 工具链的 Windows 使用者可显式开启 `-DEGE_BUILD_LEGACY_GMP_DEMOS=ON`。
 
+自带 MSVC 示例保留历史 `/MP`、Debug `/DDEBUG /MDd` 及 Release 类配置 `/DNDEBUG /MD`，GMP 源码使用 GBK；这些参数不会由 `EGE::EGE` 传递给独立应用。自定义 MSVC 项目应选择与库匹配的 DLL CRT，且 Debug 一致定义 `DEBUG`、Release 不定义 `DEBUG`（例如 `button` 公共头按宏决定布局）；`DEBUG=0` 仍是已定义，不等同于未定义。GMP 示例与 25.11 自动探测行为不同，当前须显式开启。
+
 ## 保留独立的 25.11 旧版渠道
 
 - [25.11.0 原始 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0) 与 [25.11.1 原始安装器](https://github.com/x-ege/ege-installer/releases/tag/v25.11.1)。

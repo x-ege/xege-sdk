@@ -67,7 +67,7 @@ if(MSVC)
     endforeach()
 endif()
 
-# Exact core test covers explicit seed's standard MT19937 state boundaries.
+# Exact core test preserves the historical Windows reseed stream across state boundaries.
 add_executable(sdk_random_sequence_contract random_sequence_contract_test.cpp)
 target_link_libraries(sdk_random_sequence_contract PRIVATE EGE::EGE)
 add_test(NAME sdk-random-sequence-contract COMMAND sdk_random_sequence_contract)

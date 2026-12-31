@@ -85,7 +85,9 @@ if(WIN32 AND EGE_BUILD_LEGACY_GMP_DEMOS)
             add_executable(${DEMO_NAME} ${GMP_DEMO_SRC})
             target_link_libraries(${DEMO_NAME} PRIVATE gmpxx gmp EGE::EGE)
             if(MSVC)
-                target_compile_options(${DEMO_NAME} PRIVATE /source-charset:utf-8)
+                # These three legacy demo sources retain their original GBK
+                # bytes; decode them privately without changing execution ACP.
+                target_compile_options(${DEMO_NAME} PRIVATE /source-charset:.936)
             endif()
             add_dependencies(demos ${DEMO_NAME})
         endforeach()

@@ -60,7 +60,7 @@ add_executable(my_app main.cpp)
 target_link_libraries(my_app PRIVATE EGE::EGE)
 ```
 
-**文本编码：** `EGE::EGE` 不替应用设置编译器字符集。Windows 的窄字符串接口默认按系统 ANSI 代码页解码，SDK 自带 MSVC 示例默认仅使用 `/source-charset:utf-8` 读取源码，保留默认执行字符集；已显式选用 UTF-8 代码页的 `test_setviewport`、`graph_mouseball` 示例另设 UTF-8 执行字符集。若应用选用 `/utf-8`（或其他生成 UTF-8 窄字符串的工具链设置），请在使用相关窄字符串接口前调用 `ege::setcodepage(EGE_CODEPAGE_UTF8)`。Windows ANSI 代码页不一定能表示中文；跨平台 Unicode 文本优先使用 API 的宽字符串重载（如 `L"中文"`），或显式使用匹配的 UTF-8 编码和代码页。
+**文本编码：** `EGE::EGE` 不替应用设置编译器字符集。Windows 的窄字符串接口默认按系统 ANSI 代码页解码，SDK 自带 MSVC 示例默认仅使用 `/source-charset:utf-8` 读取源码，保留默认执行字符集；已显式选用 UTF-8 代码页的 `test_setviewport`、`graph_mouseball` 示例另设 UTF-8 执行字符集。若应用选用 `/utf-8`（或其他生成 UTF-8 窄字符串的工具链设置），请在使用相关窄字符串接口前调用 `ege::setcodepage(EGE_CODEPAGE_UTF8)`。无 BOM 的 UTF-8 源文件在非 UTF-8 Windows 上使用 MSVC 时，应对自己的目标显式设置 `/source-charset:utf-8`，宽字符串也需要正确解码源码。Windows ANSI 代码页不一定能表示中文；跨平台 Unicode 文本优先使用 API 的宽字符串重载（如 `L"中文"`），或显式使用匹配的 UTF-8 编码和代码页。
 
 使用 macOS 时如需设置最低部署目标，在 `project()` 之前设置 `CMAKE_OSX_DEPLOYMENT_TARGET` 至少为 `11.0`。Linux 的 Cairo/X11 是系统动态依赖，SDK 自身为原生静态库。Windows MinGW 以 64 位为主，默认 `mingw64`，需对应具体发行版时可设置 `-DEGE_MINGW_VARIANT=redpanda`、`clion` 或 `codeblocks`。这三种专用 Windows MinGW 归档均对应 x86_64-w64-mingw32、POSIX/MSVCRT/SEH；具体环境见每个目录的 toolchain.json。本版本通用 mingw64 和 Linux→Windows 交叉库的实际 GCC/CRT/线程/异常模型，以各自随包的 toolchain.json 为准；不得默认认为当前最新工具链与此一致。需要从 Linux 交叉编译 **Windows** 时，必须显式配置 Windows toolchain 和 `-DEGE_MINGW_VARIANT=mingw-w64-debian`；不代表 Linux 原生构建。
 
@@ -148,7 +148,7 @@ xege-sdk/
 
 ## 许可证和对应源码
 
-EGE 核心仓库的 [GNU LGPL-2.1](LICENSE) 原始许可证与第三方组件的原有授权均随包分发；参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `licenses/`。本版本不改变原有代码/依赖授权。此前 `src/random.cpp` 的历史 AGPL 声明仍在来源记录和第三方声明中保留；本版本改为独立的标准库 MT19937 实现，不应据此推断历史发布或其他材料的授权问题已经解决，正式发布前仍须维护者复核。查看对应完整源码和准确子模块版本见 `source-commit.txt`、`source-submodules.txt` 及 [源代码仓库](https://github.com/x-ege/xege)；对应完整源码（含固定 ccap 子模块）随包 `source/xege-27.01.0-source.tar.gz`。分发或静态链接应用时，应遵守 LGPL 2.1 的相关义务（包括适用的对应源码/重新链接要求），以许可证全文为准。
+EGE 核心仓库的 [GNU LGPL-2.1](LICENSE) 原始许可证与第三方组件的原有授权均随包分发；参见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 和 `licenses/`。本版本不改变原有代码/依赖授权。此前 `src/random.cpp` 的历史 AGPL 声明仍在来源记录和第三方声明中保留；本版本保留相应历史来源记录，不应据此推断历史发布或其他材料的授权问题已经解决，正式发布前仍须维护者复核。查看对应完整源码和准确子模块版本见 `source-commit.txt`、`source-submodules.txt` 及 [源代码仓库](https://github.com/x-ege/xege)；对应完整源码（含固定 ccap 子模块）随包 `source/xege-27.01.0-source.tar.gz`。分发或静态链接应用时，应遵守 LGPL 2.1 的相关义务（包括适用的对应源码/重新链接要求），以许可证全文为准。
 
 ## 发布构建（维护者）
 

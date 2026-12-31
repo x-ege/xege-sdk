@@ -38,6 +38,17 @@ endif()
 # Independent MSVC applications choose different execution encodings. A
 # propagated /utf-8 or /source-charset option would conflict with at least one.
 if(MSVC)
+    # Both the actual default ACP and an explicit CP936 source setting must
+    # compile public headers without a propagated UTF-8 flag. This is a
+    # compile-only check; it does not open a camera or a window.
+    foreach(encoding IN ITEMS default cp936)
+        add_library(sdk_public_headers_${encoding} OBJECT msvc_public_headers_test.cpp msvc_public_headers_zh_test.cpp)
+        target_link_libraries(sdk_public_headers_${encoding} PRIVATE EGE::EGE)
+        if(encoding STREQUAL "cp936")
+            target_compile_options(sdk_public_headers_${encoding} PRIVATE /source-charset:.936)
+        endif()
+    endforeach()
+
     foreach(encoding IN ITEMS utf8 cp1252 ansi)
         add_executable(sdk_charset_${encoding} msvc_charset_contract_test.cpp)
         target_link_libraries(sdk_charset_${encoding} PRIVATE EGE::EGE)

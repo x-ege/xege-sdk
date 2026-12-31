@@ -1,5 +1,7 @@
 # XEGE 26.12 SDK：安装、编译和旧版兼容
 
+> 历史预览：此文档对应 26.12 RC1，而非 27.01。原始材料及制品保留于 [26.12 RC1](https://github.com/x-ege/xege-sdk/tree/preview-26.12.0-rc.1)；当前版本见 [27.01 安装说明](Installation-27.01.md)。
+
 本说明针对 26.12.0。请从 [SDK Releases](https://github.com/x-ege/xege-sdk/releases) 下载已公开的版本化资产，并核对 ZIP/7z、安装器及 SHA-256 清单。核心 tag、草稿 Release 和候选 Actions 制品不能替代正式 SDK 下载。
 
 ## 支持矩阵

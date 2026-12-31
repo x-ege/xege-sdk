@@ -20,6 +20,9 @@ set_tests_properties(sdk-random-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1"
 # library rather than the core source tree.
 add_executable(sdk_wide_format_contract wide_format_contract_test.cpp)
 target_link_libraries(sdk_wide_format_contract PRIVATE EGE::EGE)
+if(MSVC)
+    target_compile_options(sdk_wide_format_contract PRIVATE /source-charset:utf-8)
+endif()
 add_test(NAME sdk-wide-format-contract COMMAND sdk_wide_format_contract)
 set_tests_properties(sdk-wide-format-contract PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
 
@@ -32,7 +35,39 @@ if(APPLE OR (CMAKE_SYSTEM_NAME STREQUAL "Linux"))
     endforeach()
 endif()
 
-# Exact core test covers explicit seed's standard MT19937 state boundaries.
+# Independent MSVC applications choose different execution encodings. A
+# propagated /utf-8 or /source-charset option would conflict with at least one.
+if(MSVC)
+    # Both the actual default ACP and an explicit CP936 source setting must
+    # compile public headers without a propagated UTF-8 flag. This is a
+    # compile-only check; it does not open a camera or a window.
+    foreach(encoding IN ITEMS default cp936)
+        add_library(sdk_public_headers_${encoding} OBJECT msvc_public_headers_test.cpp msvc_public_headers_zh_test.cpp)
+        target_link_libraries(sdk_public_headers_${encoding} PRIVATE EGE::EGE)
+        if(encoding STREQUAL "cp936")
+            target_compile_options(sdk_public_headers_${encoding} PRIVATE /source-charset:.936)
+        endif()
+    endforeach()
+
+    foreach(encoding IN ITEMS utf8 cp1252 ansi)
+        add_executable(sdk_charset_${encoding} msvc_charset_contract_test.cpp)
+        target_link_libraries(sdk_charset_${encoding} PRIVATE EGE::EGE)
+        if(encoding STREQUAL "utf8")
+            target_compile_options(sdk_charset_${encoding} PRIVATE /utf-8)
+            target_compile_definitions(sdk_charset_${encoding} PRIVATE EGE_TEST_UTF8)
+        elseif(encoding STREQUAL "cp1252")
+            target_compile_options(sdk_charset_${encoding} PRIVATE
+                /source-charset:utf-8 /execution-charset:.1252)
+            target_compile_definitions(sdk_charset_${encoding} PRIVATE EGE_TEST_CP1252)
+        else()
+            target_compile_options(sdk_charset_${encoding} PRIVATE /source-charset:utf-8)
+        endif()
+        add_test(NAME sdk-charset-${encoding} COMMAND sdk_charset_${encoding})
+        set_tests_properties(sdk-charset-${encoding} PROPERTIES ENVIRONMENT "EGE_HEADLESS=1")
+    endforeach()
+endif()
+
+# Exact core test preserves the historical Windows reseed stream across state boundaries.
 add_executable(sdk_random_sequence_contract random_sequence_contract_test.cpp)
 target_link_libraries(sdk_random_sequence_contract PRIVATE EGE::EGE)
 add_test(NAME sdk-random-sequence-contract COMMAND sdk_random_sequence_contract)

@@ -10,7 +10,7 @@ target_compile_features(ege-sdk INTERFACE cxx_std_17)
 
 function(_ege_sdk_require path)
     if(NOT EXISTS "${path}")
-        message(FATAL_ERROR "Missing XEGE SDK artifact: ${path}. Import the verified 26.12.0 native SDK before building.")
+        message(FATAL_ERROR "Missing XEGE SDK artifact: ${path}. Import the verified 27.01.0 native SDK before building.")
     endif()
 endfunction()
 
@@ -21,13 +21,13 @@ if(WIN32)
         # recent as the newest input binary; earlier v141 and v142 cannot be
         # treated as verified compatible just because the VS IDE is installed.
         if(MSVC_VERSION LESS 1929)
-            message(FATAL_ERROR "XEGE 26.12 prebuilt MSVC SDK requires v142 14.29+ (VS2019 16.11 / MSVC 19.29 or newer); use the separately published 25.11 SDK for older toolchains.")
+            message(FATAL_ERROR "XEGE 27.01 prebuilt MSVC SDK requires v142 14.29+ (VS2019 16.11 / MSVC 19.29 or newer); use the separately published 25.11 SDK for older toolchains.")
         endif()
         function(_ege_sdk_check_msvc_version version)
             if(version VERSION_LESS "14.29" OR
                (version MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+"
                 AND version VERSION_LESS "14.29.30133"))
-                message(FATAL_ERROR "XEGE 26.12 requires MSVC linker/toolset 14.29.30133 or newer.")
+                message(FATAL_ERROR "XEGE 27.01 requires MSVC linker/toolset 14.29.30133 or newer.")
             endif()
         endfunction()
         if(CMAKE_VS_PLATFORM_TOOLSET_VERSION)
@@ -46,7 +46,7 @@ if(WIN32)
                 _ege_link_version "${_ege_link_help}\n${_ege_link_error}")
         endif()
         if(NOT _ege_link_version)
-            message(FATAL_ERROR "Cannot verify actual Microsoft linker version: XEGE 26.12 requires linker 14.29.30133 or newer.")
+            message(FATAL_ERROR "Cannot verify actual Microsoft linker version: XEGE 27.01 requires linker 14.29.30133 or newer.")
         endif()
         _ege_sdk_check_msvc_version("${_ege_link_version}")
         if(CMAKE_SIZEOF_VOID_P EQUAL 8)
@@ -67,7 +67,8 @@ if(WIN32)
         # ege.h uses #pragma comment(lib, ...) based on _DEBUG.
         target_link_directories(ege-sdk INTERFACE "${_ege_libdir}")
         target_link_libraries(ege-sdk INTERFACE "$<$<CONFIG:Debug>:graphicsd>" "$<$<NOT:$<CONFIG:Debug>>:graphics>")
-        target_compile_options(ege-sdk INTERFACE /utf-8 /D__STDC_LIMIT_MACROS /D_USE_MATH_DEFINES)
+        # Source and execution encodings are chosen by the consumer.
+        target_compile_options(ege-sdk INTERFACE /D__STDC_LIMIT_MACROS /D_USE_MATH_DEFINES)
         if(MSVC_VERSION GREATER_EQUAL 1914)
             target_compile_options(ege-sdk INTERFACE /Zc:__cplusplus)
         endif()

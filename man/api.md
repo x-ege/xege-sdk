@@ -1,6 +1,6 @@
 # EGE (Easy Graphics Engine) API 学习索引
 
-> 本文为历史教学索引，列出常用 API 与示意签名，并非自动生成的完整规范。26.12 精确签名、类型、默认参数与平台限制以随包 [include/ege.h](../include/ege.h) 为准。现代工具链及旧版分流见 [26.12 安装说明](../doc/Installation-26.12.md)；保留 [历史文档索引](../doc/Historical-docs.md)。
+> 本文为历史教学索引，列出常用 API 与示意签名，并非自动生成的完整规范。27.01 精确签名、类型、默认参数与平台限制以随包 [include/ege.h](../include/ege.h) 为准。现代工具链及旧版分流见 [27.01 安装说明](../doc/Installation-27.01.md)；保留 [历史文档索引](../doc/Historical-docs.md)。
 
 ## 简介
 
@@ -8,10 +8,10 @@ EGE（Easy Graphics Engine）是一个适用于初学者的图形库，具有类
 
 ### 主要特性
 
-- **编译环境**：26.12 支持实际匹配的 Windows MSVC/MinGW、macOS AppleClang 与 Linux GCC/Clang；旧工具链使用对应历史版
+- **编译环境**：27.01 支持实际匹配的 Windows MSVC/MinGW、macOS AppleClang 与 Linux GCC/Clang；旧工具链使用对应历史版
 - **功能丰富**：提供基础绘图、高级绘图（抗锯齿、透明度）、图像处理、动画编程等功能
 - **多媒体支持**：支持多种图像格式（BMP, JPG, PNG, GIF）和音频播放
-- **跨平台**：26.12 Windows、macOS 和 Linux 为原生后端；Linux 使用 X11/XWayland
+- **跨平台**：27.01 Windows、macOS 和 Linux 为原生后端；Linux 使用 X11/XWayland
 
 ## API 模块概览
 

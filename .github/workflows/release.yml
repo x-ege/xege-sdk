@@ -69,7 +69,7 @@ jobs:
         run: |
           .\ege-installer\scripts\build.ps1 `
             -XegeLibsPath "$env:RUNNER_TEMP\ege-windows-sdk" `
-            -Version "$env:EGE_VERSION" -ProductVersion "${env:EGE_VERSION}.0"
+            -Version "$env:EGE_VERSION"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           New-Item -Type Directory -Path dist | Out-Null
           $file = "ege-installer-$env:EGE_VERSION.exe"

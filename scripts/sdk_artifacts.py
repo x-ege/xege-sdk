@@ -16,7 +16,7 @@ import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "26.12.0"
+VERSION = "27.01.0"
 MANIFEST = "artifact-provenance.json"
 COMPONENTS = "component-provenance.json"
 PAYLOAD = ("include", "lib", "demo", "version.txt", "source-commit.txt", "source-submodules.txt",
@@ -202,6 +202,24 @@ def check_toolchains(root):
                 f"unknown ABI profile for {name}")
 
 
+
+def check_header_version(header, file, version):
+    values=[]
+    for field in ("MAJOR","MINOR","PATCH"):
+        m=re.search(r"^\s*#define\s+EGE_VERSION_"+field+r"\s+(\d+)\b",header,re.M)
+        require(m, f"missing version macro in {file}")
+        value=m.group(1)
+        require(value==str(int(value)), f"noncanonical decimal version macro in {file}: {field}")
+        values.append(int(value))
+    # The public calendar month is zero-padded, but the C++ macro is a
+    # canonical decimal integer (historically 24.04 uses minor 4).
+    major,minor,patch=values
+    require(f"{major}.{minor:02d}.{patch}"==version, f"header version mismatch: {file}")
+    public=re.search(r'^\s*#define\s+EGE_VERSION\s+"([^"]+)"',header,re.M)
+    expected_public=version if patch else version.rsplit(".",1)[0]
+    require(public and public.group(1)==expected_public, f"public header version mismatch: {file}")
+
+
 def check_payload(root, commit, package_version=VERSION):
     require(HEX40.fullmatch(commit), "source commit must be a full lowercase Git SHA")
     for item in PAYLOAD:
@@ -217,12 +235,7 @@ def check_payload(root, commit, package_version=VERSION):
     check_toolchains(root)
     for file in ("ege.h", "ege.zh_CN.h"):
         header=(root/"include"/file).read_text(encoding="utf-8-sig")
-        values=[]
-        for field in ("MAJOR","MINOR","PATCH"):
-            m=re.search(r"^\s*#define\s+EGE_VERSION_"+field+r"\s+(\d+)\b",header,re.M)
-            require(m, f"missing version macro in {file}")
-            values.append(m.group(1))
-        require(".".join(values)==VERSION, f"header version mismatch: {file}")
+        check_header_version(header,file,VERSION)
     for path,kind in REQUIRED.items():
         target=root/path
         require(target.is_file(), f"missing required artifact {path}")

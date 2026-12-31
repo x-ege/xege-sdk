@@ -120,7 +120,7 @@ int main() {
       InvokeFixture $dest $kind uninstall $false
       AssertSnapshot $before (Snapshot $dest) "$kind old-version uninstall refusal"
       InvokeFixture $dest $kind install $true
-      BuildConsumer $dest $kind '26.12-upgraded'
+      BuildConsumer $dest $kind '27.01-upgraded'
       foreach($h in @('ege.h','graphics.h')) {
         if ((Get-FileHash "$dest\include\$h").Hash -ne (Get-FileHash "$new\include\$h").Hash) {throw "Upgrade header mismatch $h"}
       }
@@ -142,7 +142,7 @@ int main() {
       } elseif (Test-Path "$dest\lib\libgraphics.a") {throw "Uninstall left MinGW lib"}
       if ((Get-FileHash "$dest\include\ege\unrelated-user.h").Hash -ne $oldUserHash -or (Get-FileHash "$dest\lib\unrelated-user.a").Hash -ne $oldLibHash) {throw 'Unrelated file was damaged'}
       InvokeFixture $dest $kind install $true
-      BuildConsumer $dest $kind '26.12-restored'
+      BuildConsumer $dest $kind '27.01-restored'
       Write-Host "PASS: $kind official old-version protection, upgrade, modified file refusal, safe uninstall, restore."
     }
 } finally {

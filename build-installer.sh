@@ -21,6 +21,6 @@ mkdir -p dist
 OUT="dist/ege-installer-${VERSION}.exe"
 [[ ! -e "$OUT" ]] || { echo "Output already exists: $OUT" >&2; exit 1; }
 powershell -NoProfile -File "$(cygpath -w "$WORK_DIR/installer/scripts/build.ps1")" \
-    -XegeLibsPath "$(cygpath -w "$WORK_DIR/sdk")" -Version "$VERSION" -ProductVersion "$VERSION.0"
+    -XegeLibsPath "$(cygpath -w "$WORK_DIR/sdk")" -Version "$VERSION"
 cp "$WORK_DIR/installer/dist/ege-installer-${VERSION}.exe" "$OUT"
 printf 'Unsigned Windows release candidate: %s\n' "$OUT"

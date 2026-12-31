@@ -1,4 +1,4 @@
-# 26.12 release preflight
+# 27.01 release preflight
 
 This checklist separates candidate acceptance, formal provenance and public
 publication. Building and checking archives does not publish them. Never
@@ -19,7 +19,7 @@ maintainer approval.
   import. A formal-source import intentionally rejects this command; use the
   formal path below instead. Check ZIP/7z against
   the emitted SHA256SUMS, extract each into a new directory, then run
-  `python3 ege-26.12.0/scripts/sdk_artifacts.py verify` against each extracted
+  `python3 ege-27.01.0/scripts/sdk_artifacts.py verify` against each extracted
   archive. `sdk-build-info.json` records the actual SDK commit, source commit,
   source archive digest and pinned installer commit.
 - Test the extracted package using `tests/consumer` as a standalone CMake
@@ -46,8 +46,8 @@ Read-only checks (substitute reviewed exact commits; these commands produce
 no tag or release):
 
 ```bash
-git ls-remote https://github.com/x-ege/xege.git refs/heads/master refs/tags/v26.12.0 'refs/tags/v26.12.0^{}'
-git ls-remote https://github.com/x-ege/xege-sdk.git refs/heads/master refs/tags/v26.12.0 'refs/tags/v26.12.0^{}'
+git ls-remote https://github.com/x-ege/xege.git refs/heads/master refs/tags/v27.01.0 'refs/tags/v27.01.0^{}'
+git ls-remote https://github.com/x-ege/xege-sdk.git refs/heads/master refs/tags/v27.01.0 'refs/tags/v27.01.0^{}'
 # In an isolated current clone of the core, after fetching master:
 git merge-base --is-ancestor <reviewed-core-SHA> origin/master
 # In an isolated current SDK clone, after fetching master:
@@ -73,7 +73,7 @@ checkout; `gh` must be authorized to read that public repository's Actions
 run and artifacts:
 
 ```bash
-./update-libs.sh --archive /path/to/ege-26.12.0.zip --sha256 <verified-zip-sha256> --source-commit <reviewed-core-SHA> --formal-run-id <official-tag-run-ID>
+./update-libs.sh --archive /path/to/ege-27.01.0.zip --sha256 <verified-zip-sha256> --source-commit <reviewed-core-SHA> --formal-run-id <official-tag-run-ID>
 # Review and commit the imported payload, then package from the approved SDK commit:
 ./release.sh --formal
 ```
@@ -81,14 +81,14 @@ run and artifacts:
 Formal import independently verifies the tag, successful release workflow,
 successful draft publication job and exact ZIP. Formal packaging rechecks the
 origin and payload against the same run before generating local archives. Dev
-or fallback candidates cannot satisfy this gate. For 26.12.0 the verified core
-commit is `a65315017ea7b5794a4634aef0583992356042e7` and the official tag run is
-[52258116699](https://github.com/x-ege/xege/actions/runs/52258116699). Keep the
-original ZIP and SHA-256 as audit evidence before the Actions artifact expires
-(currently 2027-03-28). Formal mode still requires the original Actions artifact
+or fallback candidates cannot satisfy this gate. Record the new verified core
+commit, tag run and original ZIP SHA-256 in the imported manifest after the
+official build succeeds. Preserve the original ZIP and checksum before that
+run's artifacts expire. Formal mode still requires the original Actions artifact
 and fails closed if it becomes unavailable; a local copy alone is not trusted
 as a substitute. Validate archive checksums, extracted payload and consumers as
-above. The formal provenance flag is not public-release approval. At the 2026-12-28
-preflight the core Release is a draft; the SDK and installer have not been
-publicly released. A separate decision is required before publishing SDK assets,
+above. The formal provenance flag is not public-release approval. Preserve
+the existing [26.12 RC1](https://github.com/x-ege/xege-sdk/releases/tag/preview-26.12.0-rc.1)
+as a historical preview. The new SDK and installer remain candidates until
+separately published. A separate decision is required before publishing SDK assets,
 the installer, plugins or website.

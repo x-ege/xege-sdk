@@ -1,7 +1,7 @@
 # EGE（Easy Graphics Engine）历史手册索引
 
 > **原作者**：misakamm
-> HTML 手册保留历史版本教学内容；26.12 原生安装与支持矩阵见 [新版安装说明](../doc/Installation-26.12.md)，历史版本资料统一见 [历史文档索引](../doc/Historical-docs.md)。不把旧编译器路径、Wine 或 Win32 API 当作当前通用要求。
+> HTML 手册保留历史版本教学内容；27.01 原生安装与支持矩阵见 [新版安装说明](../doc/Installation-27.01.md)，历史版本资料统一见 [历史文档索引](../doc/Historical-docs.md)。不把旧编译器路径、Wine 或 Win32 API 当作当前通用要求。
 
 | 相关网站 | 网址 |
 | --- | --- |
@@ -22,7 +22,7 @@
 
 ## 版本与工具链分流
 
-- 26.12：Windows x86/x64 使用 MSVC v142 14.29.30133+ 或准确匹配的 64 位 MinGW-w64；macOS 11+ arm64/x86_64、Linux x86_64 使用原生工具链。Linux Cairo/Xlib backend 运行于 X11/XWayland。
+- 27.01：Windows x86/x64 使用 MSVC v142 14.29.30133+ 或准确匹配的 64 位 MinGW-w64；macOS 11+ arm64/x86_64、Linux x86_64 使用原生工具链。Linux Cairo/Xlib backend 运行于 X11/XWayland。
 - VS2010、VS2017、Dev-C++、32 位 MinGW 及旧的 Wine 交叉编译教程属于历史路径，保持 [25.11 旧版 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0) 及对应说明。不同版本头文件和库不得混装。
 - 不将原生非 Windows 兼容类型 (HWND、HDC 等) 当作 Win32 API。
 
@@ -51,7 +51,7 @@ EGE 项目是一个 CMake 项目，使用标准的 CMake 构建方式即可编�
 2. 推荐安装 Visual Studio 2022 或以上版本以获得最好的体验
 3. 启动 `cmake-gui.exe`，选择源码目录和编译目录，点击 `Configure` → `Generate` → `Open Project`，然后在 Visual Studio 中编译即可
 
-## 历史库教程和文档目录（保留旧版内容，非 26.12 完整 API 规范）
+## 历史库教程和文档目录（保留旧版内容，非 27.01 完整 API 规范）
 
 * [基本说明](https://xege.org/manual/intro/index.htm)
 * [图形库安装说明](https://xege.org/manual/setup/index.htm)

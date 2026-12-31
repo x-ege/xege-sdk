@@ -1,4 +1,4 @@
-EGE（Easy Graphics Engine）SDK — 26.12.0
+EGE（Easy Graphics Engine）SDK — 27.01.0
 
 Windows：VS2019 16.11（v142 14.29.30133+）/VS2022/VS2026 x86/x64；64 位 MinGW-w64 需匹配库的工具链和运行时。
 macOS：macOS 11+、AppleClang、arm64/x86_64 universal。
@@ -8,6 +8,6 @@ Linux：x86_64、GCC/Clang、Cairo/X11、PkgConfig、X11/XWayland。
 macOS/Linux 为原生程序，无需 Wine。旧 VS2010、VS2017、Dev-C++ 与 32 位 MinGW 使用独立 25.11 历史渠道，禁止将旧库改名或混装：
 https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0
 
-详见 README.md、doc/Installation-26.12.md、LICENSE 与第三方声明。
+详见 README.md、doc/Installation-27.01.md、LICENSE 与第三方声明。
 实际来源查看 version.txt、source-commit.txt、artifact-provenance.json、sdk-build-info.json。
 正式来源制品须完整验收与单独批准后方可公开发行；正式下载以 https://github.com/x-ege/xege-sdk/releases 中公开的版本化资产为准。

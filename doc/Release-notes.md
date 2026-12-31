@@ -1,14 +1,14 @@
 # EGE 版本公告
 
-## 26.12.0
+## 27.01.0
 
-26.12 引入真正的 macOS 和 Linux 原生 SDK：Windows 保持 GDI/GDI+；macOS 使用 CoreGraphics/AppKit；Linux 使用 Cairo/Xlib，Wayland 桌面通过 XWayland 运行。新增、修复及兼容性变化见 [完整 CHANGELOG](../CHANGELOG.md)。
+27.01 引入真正的 macOS 和 Linux 原生 SDK：Windows 保持 GDI/GDI+；macOS 使用 CoreGraphics/AppKit；Linux 使用 Cairo/Xlib，Wayland 桌面通过 XWayland 运行。新增、修复及兼容性变化见 [完整 CHANGELOG](../CHANGELOG.md)。
 
-- [安装与原生工具链指南](Installation-26.12.md)
+- [安装与原生工具链指南](Installation-27.01.md)
 - [SDK 仓库的正式发布列表](https://github.com/x-ege/xege-sdk/releases)：以该列表中公开的版本化资产为准；核心 tag、草稿 Release 和 Actions 制品不等于公开 SDK 发行。
-- Windows 安装器适用于支持的 x86/x64 MSVC（v142 14.29.30133+）及匹配的 x64 MinGW 工具链，不会用 26.12 替换不受支持的旧工具链。
+- Windows 安装器适用于支持的 x86/x64 MSVC（v142 14.29.30133+）及匹配的 x64 MinGW 工具链，不会用 27.01 替换不受支持的旧工具链。
 - macOS 11+（arm64/x86_64 universal）、Linux x86_64（X11/XWayland）的可移植 SDK 无须 Win32 MinGW 或 Wine。
-- CLion/VS Code 插件需要明确支持 26.12 原生模式；若插件仍使用旧版，直接按 CMake 文档操作。
+- CLion/VS Code 插件需要明确支持 27.01 原生模式；若插件仍使用旧版，直接按 CMake 文档操作。
 - 修复 Windows 窗口关闭后重初始化的死锁、三平台更新回调重入与原生描边近退化连接裁剪异常；安装器的显示版本覆盖不改变实际 SDK 库与对应源码。
 - 修复原生宽字符格式化输出，并优化 CPU 描边和多边形填充；不改变既有公开 API。
 - [历史文档索引](Historical-docs.md) 区分旧 Windows 教学材料与当前原生安装路径。
@@ -16,7 +16,7 @@
 
 ## 独立历史下载及教学资料
 
-- [25.11.0 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0)：适合 VS2010/较早 VS、Dev-C++ 及旧工具链；保留原包，不和 26.12 混装。
+- [25.11.0 SDK](https://github.com/x-ege/xege-sdk/releases/tag/v25.11.0)：适合 VS2010/较早 VS、Dev-C++ 及旧工具链；保留原包，不和 27.01 混装。
 - [25.11.1 Windows 安装器](https://github.com/x-ege/ege-installer/releases/tag/v25.11.1)：其界面/SDK 版本为 25.11.0。
 - [历史站内下载](https://xege.org/download/)；[百度网盘](https://pan.baidu.com/s/1qWxAgeK)（版本以实物为准）。
 - [EGE 的介绍、安装和使用](https://xege.org/beginner-lesson-1.html)、[小熊猫 C++ EGE 教程](https://royqh.net/redpandacpp/docsy/docs/libraries/ege/) 属于历史参考，工具链要求请以对应版本为准。
@@ -24,7 +24,7 @@
 
 ---
 
-### 25.11 历史发布公告（仅供参考，不代表 26.12 当前兼容矩阵）
+### 25.11 历史发布公告（仅供参考，不代表 27.01 当前兼容矩阵）
 
 #### 新增功能
 
